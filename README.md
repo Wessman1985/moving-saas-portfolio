@@ -53,6 +53,10 @@ npm run dev
 
 Kör `npm run typecheck` för typkontroll och `npm run build` för produktionsbygge. För nya databasändringar används `npm run db:migrate -- --name beskriv_andringen`. Det kommandot kräver en skuggdatabas. Befintliga migreringar appliceras med `npm run db:deploy`.
 
+## Automatiska kontroller
+
+GitHub Actions kör validering av Prisma-schemat, migreringar mot en tillfällig PostgreSQL-databas och ett produktionsbygge på pull requests till `main` och vid push till `main`. Efter bygget kontrolleras att kundformuläret är tillgängligt och att adminvyn kräver inloggning. Testdatabasen och inloggningshemligheten skapas för varje körning.
+
 ## Tillgänglighet i offertflödet
 
 - I kundformuläret har tangentbordsordningen och synligt fokus testats manuellt. Windows Skärmläsare läste upp felmeddelandet för saknat organisationsnummer.
