@@ -1,5 +1,6 @@
 import { requireAdmin } from "../../../lib/access";
 import Link from "next/link";
+import { Button } from "../../../components/ui/button";
 import type { JobStatus } from "../../../generated/prisma/enums";
 import { parseBookingNumber } from "../../../lib/booking-number";
 import { moveDateFormat, moveDateKey, parseMoveDate } from "../../../lib/move-date";
@@ -55,23 +56,23 @@ export default async function JobSearchPage({ searchParams }: {
     <main className={styles.page}>
       <Link href="/">← Uppdrag</Link>
       <h1>Sök uppdrag</h1>
-      <form action={searchPath} method="get" className={searchStyles.row}>
+      <form action={searchPath} method="get" className={searchStyles.jobSearch}>
         <label htmlFor="booking-search">Boknings-ID</label>
         <input id="booking-search" name="booking" placeholder="FL-000001" maxLength={13}
           key={typeof booking === "string" ? booking : ""}
           defaultValue={typeof booking === "string" ? booking : ""} required />
-        <button type="submit">Sök uppdrag</button>
+        <Button type="submit">Sök uppdrag</Button>
       </form>
-      <form action={searchPath} method="get" className={searchStyles.row}>
+      <form action={searchPath} method="get" className={searchStyles.jobSearch}>
         <label htmlFor="date-search">Sök datum</label>
         <input id="date-search" name="date" type="date" min="0001-01-01" max="9999-12-31"
           key={selectedDate ? moveDateKey(selectedDate) : ""}
           defaultValue={selectedDate ? moveDateKey(selectedDate) : ""}
           aria-invalid={invalidDate} aria-describedby={invalidDate ? "date-error" : undefined} required />
-        <button type="submit">Sök</button>
+        <Button type="submit">Sök</Button>
         {invalidDate && <p id="date-error" role="alert">Ange ett giltigt datum.</p>}
       </form>
-      <form action={searchPath} method="get" className={searchStyles.row}>
+      <form action={searchPath} method="get" className={searchStyles.jobSearch}>
         <label htmlFor="status-filter">Status</label>
         <select id="status-filter" name="status" key={selectedStatus ?? ""} defaultValue={selectedStatus ?? ""}>
           <option value="">Alla statusar</option>
@@ -79,7 +80,7 @@ export default async function JobSearchPage({ searchParams }: {
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <button type="submit">Filtrera</button>
+        <Button type="submit">Filtrera</Button>
       </form>
 
       {selectedDate && <DateResults jobs={jobs} date={selectedDate} />}
