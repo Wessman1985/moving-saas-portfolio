@@ -99,12 +99,12 @@ export function QuoteForm({ vehicles, initial, requestId }: {
   return (
     <>
       {!selectedCustomer && <CustomerSearch onSelect={selectCustomer} />}
-      <form action={action} className={styles.form}>
+      <form action={action} className={`${styles.form} ${styles.quoteForm}`}>
         {requestId && <input type="hidden" name="quoteRequestId" value={requestId} />}
         {selectedCustomer ? (
           <div key={selectedCustomer.id}>
             <input type="hidden" name="existingCustomerId" value={selectedCustomer.id} />
-            <CustomerFields fieldsetClassName={styles.customerFields} disabled={pending} readOnly values={{
+            <CustomerFields disabled={pending} readOnly values={{
               customerType: selectedCustomer.type,
               customerName: selectedCustomer.name,
               phone: selectedCustomer.phone ?? "",
@@ -119,7 +119,7 @@ export function QuoteForm({ vehicles, initial, requestId }: {
             <Button type="button" disabled={pending} onClick={() => setSelectedCustomer(null)}>Byt kund</Button>
           </div>
         ) : <>
-          <CustomerFields fieldsetClassName={styles.customerFields} values={{ ...state.customerValues, ...billingAddress }} disabled={pending}
+          <CustomerFields values={{ ...state.customerValues, ...billingAddress }} disabled={pending}
             onBillingAddressChange={(name, value) => {
               setBillingAddress(address => ({ ...address, [name]: value }));
               setCopiedAddress(false);
@@ -218,15 +218,16 @@ export function QuoteForm({ vehicles, initial, requestId }: {
           <p>Moms 25 %</p>
           <label>Betalningssätt
             <select name="paymentMethod" defaultValue={state.values?.paymentMethod} required
-              aria-invalid={Boolean(state.errors?.paymentMethod)}>
+              aria-invalid={Boolean(state.errors?.paymentMethod)}
+              aria-describedby={state.errors?.paymentMethod ? "payment-method-error" : undefined}>
               <PaymentOptions />
             </select>
-            {state.errors?.paymentMethod && <span className={styles.error}>{state.errors.paymentMethod}</span>}
+            {state.errors?.paymentMethod && <span id="payment-method-error" className={styles.error}>{state.errors.paymentMethod}</span>}
           </label>
         </fieldset>
 
         {state.message && <p role="alert" className={styles.error}>{state.message}</p>}
-        <button type="submit" disabled={pending}>{pending ? "Sparar…" : "Spara offert"}</button>
+        <Button type="submit" disabled={pending}>{pending ? "Sparar…" : "Spara offert"}</Button>
       </form>
     </>
   );
