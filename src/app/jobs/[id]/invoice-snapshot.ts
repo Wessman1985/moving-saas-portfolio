@@ -1,11 +1,10 @@
 import { Prisma } from "../../../generated/prisma/client";
 import { roundUpToHalfHour } from "../../../lib/duration";
+import { calculatePriceLine, sumPriceLines } from "../price-calculation";
 
 type InvoiceSource = Prisma.JobGetPayload<{
   include: { customer: true; items: true };
 }>;
-
-const InvoiceDecimal = Prisma.Decimal.clone({ precision: 40 });
 
 function invoiceLine(
   description: string,
@@ -15,12 +14,8 @@ function invoiceLine(
   vatPercent: Prisma.Decimal,
   quantityDivisor = 1,
 ) {
-  const net = new InvoiceDecimal(quantity).times(unitPrice).div(quantityDivisor).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-  const vat = net.times(vatPercent).div(100).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-
   return {
-    description, quantity: new InvoiceDecimal(quantity).div(quantityDivisor), unit, unitPrice, vatPercent,
-    net, vat, gross: net.plus(vat),
+    description, unit, unitPrice, vatPercent, ...calculatePriceLine(quantity, unitPrice, vatPercent, quantityDivisor),
   };
 }
 
@@ -45,9 +40,6 @@ export function buildInvoiceSnapshot(job: InvoiceSource, preparedAt: Date) {
       item.description, item.quantity, "", item.unitPrice, item.vatPercent,
     )),
   ];
-
-  const total = (field: "net" | "vat" | "gross") =>
-    lines.reduce((sum, line) => sum.plus(line[field]), new InvoiceDecimal(0)).toFixed(2);
 
   return {
     version: 1,
@@ -82,7 +74,7 @@ export function buildInvoiceSnapshot(job: InvoiceSource, preparedAt: Date) {
       vat: line.vat.toFixed(2),
       gross: line.gross.toFixed(2),
     })),
-    totals: { net: total("net"), vat: total("vat"), gross: total("gross") },
+    totals: sumPriceLines(lines),
   };
 }
 

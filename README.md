@@ -53,6 +53,14 @@ npm run dev
 
 Kör `npm run typecheck` för typkontroll och `npm run build` för produktionsbygge. För nya databasändringar används `npm run db:migrate -- --name beskriv_andringen`. Det kommandot kräver en skuggdatabas. Befintliga migreringar appliceras med `npm run db:deploy`.
 
+## Tillgänglighet i offertflödet
+
+- I kundformuläret har tangentbordsordningen och synligt fokus testats manuellt. Windows Skärmläsare läste upp felmeddelandet för saknat organisationsnummer.
+- Formuläret kontrollerades även vid 200 % zoom och 320 CSS-pixlars bredd. Feltexten vid organisationsnumret var läsbar i den smala vyn.
+- På kundens offertlänk är pris- och betalningssammanfattningen kopplad till acceptknappen. Efter bokning flyttas fokus till bekräftelsen, som lästes upp i det manuella testet med Windows Skärmläsare.
+
+Kontrollerna omfattar de beskrivna stegen i offertflödet.
+
 ## Kort portfolio-demo
 
 [Öppna demoscenariot](docs/portfolio-demo.md) för fiktiva uppgifter, förväntade resultat och ett manus på 3–5 minuter.

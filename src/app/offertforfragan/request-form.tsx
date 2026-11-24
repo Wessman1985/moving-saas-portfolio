@@ -9,16 +9,32 @@ import { submitQuoteRequest } from "./actions";
 export function RequestForm() {
   const [state, action, pending] = useActionState(submitQuoteRequest, {});
   const [customerType, setCustomerType] = useState("PRIVATE");
+  const [organizationError, setOrganizationError] = useState(false);
   return (
     <form action={action} className={styles.form}>
       <div hidden><label>Webbplats<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <fieldset disabled={pending}>
         <legend>Kontaktuppgifter</legend>
-        <label>Kundtyp<select name="customerType" value={customerType} onChange={event => setCustomerType(event.target.value)}>
+        <label>Kundtyp<select name="customerType" value={customerType} onChange={event => {
+          setCustomerType(event.target.value);
+          setOrganizationError(false);
+        }}>
           <option value="PRIVATE">Privatperson</option><option value="COMPANY">Företag</option>
         </select></label>
         <label>Namn eller företagsnamn<input name="name" required maxLength={200} /></label>
-        {customerType === "COMPANY" && <label>Organisationsnummer<input name="organizationNumber" required maxLength={40} /></label>}
+        {customerType === "COMPANY" && (
+          <div>
+            <label htmlFor="request-organization-number">Organisationsnummer</label>
+            <input id="request-organization-number" name="organizationNumber" required maxLength={40}
+              aria-invalid={organizationError || undefined}
+              aria-describedby={organizationError ? "request-organization-error" : undefined}
+              onInvalid={() => setOrganizationError(true)}
+              onChange={event => { if (event.target.value.trim()) setOrganizationError(false); }} />
+            {organizationError && <p id="request-organization-error" className={styles.error} role="alert">
+              Ange företagets organisationsnummer.
+            </p>}
+          </div>
+        )}
         <label>E-post<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <label>Telefonnummer<input name="phone" type="tel" autoComplete="tel" required maxLength={40} /></label>
       </fieldset>

@@ -122,7 +122,7 @@ export function QuoteForm({ vehicles, initial, requestId }: {
               setBillingAddress(address => ({ ...address, [name]: value }));
               setCopiedAddress(false);
             }} />
-          <div>
+          <div className={styles.billingAddressAction}>
             <button type="button" onClick={copyLoadingAddress}
               disabled={pending || !fromStreet.trim() || !fromPostalCode.trim() || !fromCity.trim()}>
               Använd lastningsadressen som fakturaadress

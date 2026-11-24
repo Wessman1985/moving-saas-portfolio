@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { formatBookingNumber } from "../../../lib/booking-number";
+import { formatDuration } from "../../../lib/duration";
 import { parseMoveDate } from "../../../lib/move-date";
 import { getPrisma } from "../../../lib/prisma";
 import { MoveDateTime } from "../../jobs/move-date-time";
-import { hashOfferToken, isCurrentOffer, offerTokenPattern, readOfferSnapshot } from "../../jobs/offer-link";
+import { estimateOfferTotal, hashOfferToken, isCurrentOffer, offerTokenPattern, readOfferSnapshot } from "../../jobs/offer-link";
 import { paymentLabels } from "../../jobs/payment-method";
 import styles from "../../jobs/new/quote.module.css";
-import { AcceptOfferForm } from "./accept-form";
+import { AcceptOfferForm, OfferAccepted } from "./accept-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -17,15 +18,20 @@ const currency = new Intl.NumberFormat("sv-SE", { style: "currency", currency: "
 export default async function PublicOfferPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const job = offerTokenPattern.test(token) ? await getPrisma().job.findUnique({
-    where: { offerLinkHash: hashOfferToken(token), status: "QUOTE", quoteStatus: "SENT", offerLinkExpiresAt: { gt: new Date() } },
-    select: { offerSnapshot: true, offerLinkVersion: true, updatedAt: true },
+    where: { offerLinkHash: hashOfferToken(token), offerLinkExpiresAt: { gt: new Date() } },
+    select: { status: true, quoteStatus: true, quoteAcceptedOnline: true,
+      offerSnapshot: true, offerLinkVersion: true, updatedAt: true, estimatedMinutes: true },
   }) : null;
-  const offer = job && isCurrentOffer(job) ? readOfferSnapshot(job.offerSnapshot) : null;
+  const accepted = job?.quoteAcceptedOnline && job.quoteStatus === "ACCEPTED";
+  const offer = job?.status === "QUOTE" && job.quoteStatus === "SENT" && isCurrentOffer(job)
+    ? readOfferSnapshot(job.offerSnapshot) : null;
+  const estimatedMinutes = offer?.estimatedMinutes ?? job?.estimatedMinutes ?? null;
+  const total = offer ? estimateOfferTotal(offer, estimatedMinutes) : null;
 
   return (
     <main className={styles.page}>
       <h1>Offert för flytt</h1>
-      {offer && offer.price !== null && offer.paymentMethod ? (
+      {accepted ? <OfferAccepted /> : offer && offer.price !== null && offer.paymentMethod ? (
         <>
           <h2>{offer.title}</h2>
           <p>{formatBookingNumber(offer.bookingNumber)}</p>
@@ -36,16 +42,22 @@ export default async function PublicOfferPage({ params }: { params: Promise<{ to
             <p>{offer.toAddress} · <MoveDateTime date={parseMoveDate(offer.unloadingDate ?? "")} clock={offer.unloadingClock} /></p>
           </section>
           <section>
-            <h3>Pris och betalning</h3>
-            <p>{offer.pricingType === "HOURLY" ? "Timpris" : "Fastpris"} {currency.format(Number(offer.price) * (1 + Number(offer.vatPercent) / 100))} inkl. moms
-              {offer.pricingType === "HOURLY" && " per timme"}</p>
-            {offer.billByStartedHalfHour && <p>Debitering per påbörjad halvtimme.</p>}
-            <p>{paymentLabels[offer.paymentMethod]}</p>
+            <h3>Sammanfattning före bokning</h3>
+            <p id="offer-summary">
+              {offer.pricingType === "HOURLY" && `Timpris ${currency.format(Number(offer.price) * (1 + Number(offer.vatPercent) / 100))} per timme inklusive moms.`}
+              {estimatedMinutes !== null && ` Uppskattad arbetstid ${formatDuration(estimatedMinutes)}.`}
+              {offer.billByStartedHalfHour && " Debitering per påbörjad halvtimme."}
+              {total !== null && <>
+                {" "}<strong>{offer.pricingType === "HOURLY" ? "Beräknat totalpris" : "Totalt fastpris"} {currency.format(Number(total))} inklusive moms.</strong>
+                {offer.pricingType === "HOURLY" && " Slutpriset beror på den debiterade arbetstiden."}
+              </>}
+              {` ${paymentLabels[offer.paymentMethod]}.`}
+            </p>
             {offer.items.length > 0 && <ul>{offer.items.map((item, index) => (
               <li key={index}>{item.description} · {item.quantity} × {currency.format(Number(item.unitPrice) * (1 + Number(item.vatPercent) / 100))} inkl. moms</li>
             ))}</ul>}
           </section>
-          <AcceptOfferForm token={token} />
+          <AcceptOfferForm token={token} descriptionIds="offer-summary" />
         </>
       ) : <p>Länken har gått ut, använts eller ersatts. Kontakta flyttfirman för en aktuell offert.</p>}
     </main>

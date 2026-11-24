@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { bookInTransaction, capacityError, routePlanningFields } from "../../jobs/booking-capacity";
-import { hashOfferToken, isCurrentOffer, offerPlanningError, offerTokenPattern } from "../../jobs/offer-link";
+import { hashOfferToken, isCurrentOffer, offerPlanningError, offerTokenPattern, readOfferSnapshot } from "../../jobs/offer-link";
 
 type AcceptanceState = { error?: string; accepted?: boolean };
 const invalidLink = "Offertlänken är inte längre giltig. Kontakta flyttfirman för en aktuell offert.";
@@ -17,7 +17,8 @@ export async function acceptOffer(token: string, _state: AcceptanceState): Promi
         where: { offerLinkHash: hash, status: "QUOTE", quoteStatus: "SENT", offerLinkExpiresAt: { gt: new Date() } },
         select: { ...routePlanningFields, id: true, updatedAt: true, offerLinkVersion: true, paymentMethod: true, offerSnapshot: true },
       });
-      if (!job || !job.paymentMethod || !job.offerSnapshot || !isCurrentOffer(job)) return { error: invalidLink };
+      const offer = job ? readOfferSnapshot(job.offerSnapshot) : null;
+      if (!job || !job.paymentMethod || !offer || !isCurrentOffer(job)) return { error: invalidLink };
       if (offerPlanningError(job) || await capacityError(tx, job.id, job)) {
         return { error: "Den föreslagna tiden kunde inte bokas. Kontakta flyttfirman för en ny tid." };
       }
@@ -28,7 +29,7 @@ export async function acceptOffer(token: string, _state: AcceptanceState): Promi
           offerLinkHash: hash, offerLinkExpiresAt: { gt: now } },
         data: {
           status: "WORK_ORDER", quoteStatus: "ACCEPTED", quoteAcceptedAt: now, quoteAcceptedOnline: true,
-          offerLinkHash: null,
+          offerSnapshot: { ...offer, estimatedMinutes: offer.estimatedMinutes ?? job.estimatedMinutes },
         },
       });
       return count === 1 ? { id: job.id } : { error: invalidLink };

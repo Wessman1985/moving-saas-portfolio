@@ -6,7 +6,10 @@ import { Navigation } from "./navigation";
 import styles from "./navigation.module.css";
 import "./globals.css";
 
-export const metadata = { title: "Moving SaaS MVP" };
+export const metadata = {
+  title: "Moving SaaS MVP",
+  description: "Moving SaaS samlar offertförfrågningar, fordonsplanering, arbetsorder, tidrapporter och fakturaunderlag för flyttfirmor.",
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();

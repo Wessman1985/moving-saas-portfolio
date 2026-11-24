@@ -1,15 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { acceptOffer } from "./actions";
 import styles from "../../jobs/new/quote.module.css";
 
-export function AcceptOfferForm({ token }: { token: string }) {
+export function OfferAccepted() {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return <h2 ref={heading} tabIndex={-1}>Tack! Du har accepterat offerten och flytten är bokad.</h2>;
+}
+
+export function AcceptOfferForm({ token, descriptionIds }: { token: string; descriptionIds: string }) {
   const [state, action, pending] = useActionState(acceptOffer.bind(null, token), {});
-  if (state.accepted) return <p role="status">Tack! Du har accepterat offerten och flytten är bokad.</p>;
+  if (state.accepted) return <OfferAccepted />;
   return (
     <form action={action} className={styles.form}>
-      <button type="submit" disabled={pending}>{pending ? "Kontrollerar bokningen…" : "Acceptera och boka flytten"}</button>
+      <button type="submit" disabled={pending} aria-describedby={descriptionIds}>
+        {pending ? "Kontrollerar bokningen…" : "Acceptera och boka flytten"}
+      </button>
       {state.error && <p className={styles.error} role="alert">{state.error}</p>}
     </form>
   );
