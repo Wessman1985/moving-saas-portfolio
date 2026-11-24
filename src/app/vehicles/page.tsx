@@ -1,5 +1,7 @@
 import { requireAdmin } from "../../lib/access";
 import Link from "next/link";
+import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
 import { formatBookingNumber, parseBookingNumber } from "../../lib/booking-number";
 import { vehicleCategory } from "../../lib/vehicle-type";
 import { getPrisma } from "../../lib/prisma";
@@ -11,6 +13,7 @@ import { createVehicleAccount, setVehicleAccountActive } from "./actions";
 import { VehicleAccountForm } from "./vehicle-account-form";
 import searchStyles from "../search.module.css";
 import styles from "../jobs/new/quote.module.css";
+import "../ui.css";
 
 export default async function VehiclesPage({ searchParams }: {
   searchParams: Promise<{ booking?: string | string[] }>;
@@ -39,11 +42,11 @@ export default async function VehiclesPage({ searchParams }: {
       <h1>Fordon</h1>
       <section aria-labelledby="assign-heading">
         <h2 id="assign-heading">Koppla fordon till uppdrag</h2>
-        <form action="/vehicles" method="get" className={searchStyles.row}>
+        <form action="/vehicles" method="get" className={searchStyles.jobSearch}>
           <label htmlFor="vehicle-booking-search">Boknings-ID</label>
           <input id="vehicle-booking-search" name="booking" placeholder="FL-000001" maxLength={13} required
             defaultValue={typeof booking === "string" ? booking : ""} />
-          <button type="submit">Sök uppdrag</button>
+          <Button type="submit">Sök uppdrag</Button>
         </form>
         {booking !== undefined && !job && <p role="status">
           {bookingNumber ? "Inget uppdrag med det boknings-ID:t hittades." : "Ange ett boknings-ID som FL-000001 eller 1."}
@@ -61,20 +64,27 @@ export default async function VehiclesPage({ searchParams }: {
       </section>
       <h2>Registrerade fordon</h2>
       {vehicles.length > 0 && (
-        <ul>{vehicles.map((vehicle) => {
-          const category = vehicleCategory(vehicle.type, vehicle.grossWeightKg);
-          return (
-          <li key={vehicle.id}>
-            {vehicle.registrationNumber} · {vehicle.name}
-            {category && ` · ${category.label} · Behörighet ${category.licence}`}
-            {vehicle.heightCm && vehicle.grossWeightKg && ` · ${vehicle.heightCm} cm · ${vehicle.grossWeightKg} kg`}
-            {canManageAccounts && <VehicleAccountForm
-              account={vehicle.accessAccount ? { email: vehicle.accessAccount.email, active: !vehicle.accessAccount.archivedAt } : null}
-              action={vehicle.accessAccount
-                ? setVehicleAccountActive.bind(null, vehicle.id, !!vehicle.accessAccount.archivedAt)
-                : createVehicleAccount.bind(null, vehicle.id)} />}
-          </li>
-        ); })}</ul>
+        <ul className="m-0 grid grid-cols-1 list-none gap-2.5 p-0">
+          {vehicles.map((vehicle) => {
+            const category = vehicleCategory(vehicle.type, vehicle.grossWeightKg);
+            return (
+              <li key={vehicle.id} className="min-w-0">
+                <Card className="wrap-anywhere">
+                  <strong>{vehicle.registrationNumber} · {vehicle.name}</strong>
+                  {category && <span>{category.label} · Behörighet {category.licence}</span>}
+                  {vehicle.heightCm && vehicle.grossWeightKg && (
+                    <span>{vehicle.heightCm} cm · {vehicle.grossWeightKg} kg</span>
+                  )}
+                  {canManageAccounts && <VehicleAccountForm
+                    account={vehicle.accessAccount ? { email: vehicle.accessAccount.email, active: !vehicle.accessAccount.archivedAt } : null}
+                    action={vehicle.accessAccount
+                      ? setVehicleAccountActive.bind(null, vehicle.id, !!vehicle.accessAccount.archivedAt)
+                      : createVehicleAccount.bind(null, vehicle.id)} />}
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
       )}
       <p>Spara med samma registreringsnummer för att uppdatera ett fordon.</p>
       <VehicleForm />
