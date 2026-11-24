@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "../../../components/ui/button";
+import { Card } from "../../../components/ui/card";
 import { searchCustomers, type CustomerMatch } from "./customer-search-action";
 import { CustomerWarning } from "../customer-warning";
 import searchStyles from "../../search.module.css";
@@ -46,12 +47,10 @@ export function CustomerSearch({ onSelect, initialCustomers, initialMore, archiv
                 onChange={(event) => setValues({ ...values, [name]: event.target.value })} />
             </label>
           ))}
-          {onSelect
-            ? <Button type="submit" disabled={pending}>{pending ? "Söker…" : "Sök kund"}</Button>
-            : <button type="submit">{pending ? "Söker…" : "Sök kund"}</button>}
+          <Button type="submit" disabled={pending}>{pending ? "Söker…" : "Sök kund"}</Button>
         </fieldset>
       </form>
-      {state.error && <p role="alert" className={onSelect ? styles.error : undefined}>{state.error}</p>}
+      {state.error && <p role="alert" className={styles.error}>{state.error}</p>}
       {matches && matches.length === 0 && (
         <p role="status">{state.matches ? "Inga kunder matchar sökningen." : "Inga kunder finns registrerade ännu."}</p>
       )}
@@ -72,10 +71,10 @@ export function CustomerSearch({ onSelect, initialCustomers, initialMore, archiv
                 {onSelect ? (
                   <button type="button" onClick={() => onSelect(customer)}>{summary}</button>
                 ) : (
-                  <article>
+                  <Card className="items-start gap-1 wrap-anywhere">
                     {summary}
                     <Link href={`/customers/${customer.id}`} aria-label={`Redigera ${customer.name}`}>Redigera</Link>
-                  </article>
+                  </Card>
                 )}
               </li>
             );

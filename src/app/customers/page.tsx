@@ -1,8 +1,10 @@
 import { requireAdmin } from "../../lib/access";
 import Link from "next/link";
+import { Button } from "../../components/ui/button";
 import { getPrisma } from "../../lib/prisma";
 import { CustomerSearch } from "../jobs/new/customer-search";
 import styles from "../directory.module.css";
+import "../ui.css";
 
 const messages = { created: "Kunden lades till.", updated: "Kunduppgifterna sparades.", deleted: "Kunden raderades.", archived: "Kunden arkiverades.", restored: "Kunden återaktiverades." };
 
@@ -27,7 +29,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Kunder</h1>
-        <Link className={styles.primary} href="/customers/new"><span aria-hidden="true">+</span> Ny kund</Link>
+        <Button asChild>
+          <Link href="/customers/new"><span aria-hidden="true">+</span> Ny kund</Link>
+        </Button>
       </header>
       {message && <p role="status">{message}</p>}
       <p><Link href={archived ? "/customers" : "/customers?view=archived"}>
