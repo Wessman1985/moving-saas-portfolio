@@ -99,7 +99,7 @@ export function QuoteForm({ vehicles, initial, requestId }: {
   return (
     <>
       {!selectedCustomer && <CustomerSearch onSelect={selectCustomer} />}
-      <form action={action} className={`${styles.form} ${styles.quoteForm}`}>
+      <form action={action} className={`${styles.form} ${styles.editorForm}`}>
         {requestId && <input type="hidden" name="quoteRequestId" value={requestId} />}
         {selectedCustomer ? (
           <div key={selectedCustomer.id}>
