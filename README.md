@@ -1,66 +1,65 @@
-# Moving SaaS MVP
+# Moving SaaS
 
-Separat Next.js-projekt med App Router, TypeScript, PostgreSQL, Prisma ORM 7 och Better Auth. Startsidan visar projektets flöde. Better Auth har en serverrutt och stöd för e-post och lösenord. Jobbvyer, serveråtgärder för statusbyten och PDF-utskrift hör till nästa steg i MVP:n.
+Moving SaaS är ett webbaserat verksamhetssystem för en mindre flyttfirma. Det samlar kundens offertförfrågan, fordonsplanering, arbetsorder, tidrapportering och fakturaunderlag i samma flöde.
 
-## Installation
+## Från förfrågan till fakturaunderlag
 
-Använd Node.js 22 (minst 22.12) eller Node.js 24 LTS och en PostgreSQL-server. Skapa en tom utvecklingsdatabas, exempelvis `moving_saas`. Kör sedan från projektmappen i PowerShell.
+1. Kunden skickar en offertförfrågan via `/offertforfragan`.
+2. Arbetsledaren öppnar förfrågan, skapar en förifylld offert och väljer pris, betalningssätt och fordon. Kunden kan acceptera offerten via en länk.
+3. Vid accept kontrolleras bokningskapaciteten på nytt. Appen skapar arbetsordern och sparar den offertversion kunden accepterade.
+4. Föraren ser fordonets tilldelade arbetsorder i en surfplatteanpassad vy. Där går det att öppna Google Maps, ringa kunden och registrera ankomst och avslut för lastning och lossning.
+5. Arbetsledaren markerar flytten som utförd, registrerar kundens godkännande och skapar ett utskriftsbart fakturaunderlag.
+
+## Roller
+
+| Roll | Åtkomst |
+| --- | --- |
+| Personal | Egna tilldelade arbetsorder och egen tidrapport, inklusive rast och övrig arbetstid. |
+| Admin | Offertförfrågningar, offerter, kunder, arbetsorder, fordon och planering. |
+| Superadmin | Adminfunktionerna samt rollhantering, fordonskonton, bankuppgifter och granskning av tidrapporter och löneunderlag. |
+| Fordon | Arbetsorder tilldelade det fordon som är kopplat till kontot. |
+
+## Tekniska beslut
+
+- **Next.js App Router, React och TypeScript** för gränssnitt och serveråtgärder. **Zod** validerar bland annat offertförfrågningar, kunduppgifter, fordon och planering på servern.
+- **PostgreSQL och Prisma ORM 7** för datamodell, migreringar och transaktioner. **Better Auth** hanterar konton och sessioner. Behörighet kontrolleras på servern.
+- **Bokning per fordon.** Arbets- och körtid räknas per dag. Offertaccept kontrollerar kapacitet och överlappning innan status ändras.
+- **Sparade offert- och fakturaversioner.** Kundens accept sparas med den visade offertversionen. Fakturaunderlaget bygger på en sparad kopia av kunduppgifter, priser och belopp, så att senare ändringar i kundregistret inte ändrar underlaget.
+- **Separat tidrapportering och debitering.** Personalens tid avrundas per dag efter rastavdrag. Nya timprisofferter debiteras per påbörjad halvtimme per uppdrag.
+
+## Kör lokalt
+
+Du behöver Node.js 22.12 eller senare i Node 22-serien, alternativt Node.js 24, och en tom PostgreSQL-databas. Kör i projektmappen:
 
 ```powershell
-npm install
+npm ci
 Copy-Item .env.example .env
-node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Fyll i `DATABASE_URL` och klistra in den genererade hemligheten i `BETTER_AUTH_SECRET` i `.env`. Ändra `BETTER_AUTH_URL` om appen körs på en annan adress. Vid poolad databasanslutning anger du också `DIRECT_URL` för migreringar. Projektet använder en gemensam databas för en flyttfirma.
-
-Clearingnummer och bankkontonummer krypteras med en nyckel som härleds från `STAFF_BANK_SECRET` (minst 32 tecken) eller, om den saknas, från `BETTER_AUTH_SECRET`. Spara den valda hemligheten tillsammans med återställningsrutinen för databasen. Efter att bankuppgifter sparats behövs samma hemlighet för att läsa dem.
+Ange databasanslutningen i `DATABASE_URL` och använd den genererade hemligheten som `BETTER_AUTH_SECRET`. Kör nyckelkommandot en gång till för att få en separat `BOOTSTRAP_ADMIN_TOKEN`. `BETTER_AUTH_URL` är förifylld med `http://localhost:3000` i exempelkonfigurationen.
 
 ```powershell
-npm run db:validate
-npm run db:migrate
+npm run db:deploy
 npm run db:generate
 npm run dev
 ```
 
-Öppna [startsidan](http://localhost:3000). Utvecklingsmigreringar kräver en skuggdatabas. PostgreSQL-användaren behöver kunna skapa den, eller så kan du ange `shadowDatabaseUrl` i `prisma.config.ts` för en separat, tom skuggdatabas.
+Öppna [installationssidan](http://localhost:3000/setup) och skapa det första superadminkontot med startnyckeln. Ta sedan bort `BOOTSTRAP_ADMIN_TOKEN` ur din lokala konfiguration. Öppna [appen](http://localhost:3000) och logga in.
 
-## Migreringar
+- `HERE_API_KEY` är valfri. Den används för automatisk körtidsberäkning och för att jämföra en ankomstposition med uppdragets adress. Det finns stöd för manuell körtid.
+- `STAFF_BANK_SECRET` är en valfri separat hemlighet, minst 32 tecken, för kryptering av clearing- och kontonummer. Om den saknas används `BETTER_AUTH_SECRET` för att härleda nyckeln. Behåll ursprungshemligheten för att kunna läsa krypterade uppgifter vid återställning.
+- `DIRECT_URL` kan användas för migreringar om `DATABASE_URL` går via en anslutningspool.
 
-Startmigrationen ligger i `prisma/migrations` och skapar samtliga tabeller, index och SQL-kontroller. För nya schemaändringar kör du `npm run db:migrate -- --name beskriv_andringen` och därefter `npm run db:generate`. Versionshantera migrationsfilerna. Använd `npm run db:deploy` för att applicera godkända migreringar i produktion och `npm run build` för att generera klienten och bygga appen. `npm run typecheck` kontrollerar typerna.
+Kör `npm run typecheck` för typkontroll och `npm run build` för produktionsbygge. För nya databasändringar används `npm run db:migrate -- --name beskriv_andringen`. Det kommandot kräver en skuggdatabas. Befintliga migreringar appliceras med `npm run db:deploy`.
 
-Anslutningssträngen för Prisma CLI ligger i `prisma.config.ts`. Next.js läser miljövariablerna för appen och Prisma Client ansluter med `@prisma/adapter-pg`. Better Auth-tabellerna följer med Prisma-migrationen.
+## Kort portfolio-demo
 
-## Statusflöde
+[Öppna demoscenariot](docs/portfolio-demo.md) för fiktiva uppgifter, förväntade resultat och ett manus på 3–5 minuter.
 
-| Från | Till | Data som sparas |
-| --- | --- | --- |
-| `QUOTE` | `QUOTE` | Vid utskick sätts `quoteStatus = SENT` och `quoteSentAt`. |
-| `QUOTE` | `WORK_ORDER` | När offerten accepteras sätts `quoteStatus = ACCEPTED` och `quoteAcceptedAt` vid samma skrivning. Uppdraget behåller sitt ID. |
-| `WORK_ORDER` | `COMPLETED` | Arbetsledaren markerar flytten som utförd. Tilldelad personal kan sedan signera sin egen tid. |
-| `COMPLETED` | `APPROVED` | Registrera faktisk tid för timpris och spara kundens namnförtydligande i `approvedByName` tillsammans med `approvedAt`. |
-| `APPROVED` | `INVOICE_READY` | Beräkna underlaget, spara `invoiceSnapshot` och `invoicePreparedAt` och byt status i samma transaktion. |
+1. Skicka en förfrågan från [kundformuläret](http://localhost:3000/offertforfragan) med en fiktiv kund.
+2. Öppna **Offertförfrågningar** i adminvyn. Skapa en offert med datum, klockslag, planerad tid, pris och betalningssätt. Koppla ett fordon och kopiera offertlänken.
+3. Öppna länken i ett privat webbläsarfönster och acceptera offerten. Visa arbetsordern via ett konto som superadmin har kopplat till fordonet.
+4. Markera flytten som utförd, registrera faktisk arbetstid och kundens godkännande, och öppna fakturaunderlaget för utskrift.
 
-SQL-kontrollerna validerar uppdragets sparade tillstånd. När serveråtgärderna byggs ska de också kontrollera föregående status vid uppdateringen. Läs underlagsdata och byt status i en serialiserbar transaktion och hantera samtidighetskonflikter. Vid upprepad begäran hämtar servern det redan sparade underlaget. Utskriften bör läsa snapshoten, så att senare ändringar av kund eller uppdragsrader inte påverkar den.
-
-## Priser och fakturasnapshot
-
-Alla priser anges exklusive moms i SEK. Ett uppdrag har antingen `fixedPrice` eller `hourlyRate`. Uppskattad och faktisk arbetstid anges i hela minuter. Vid timpris beräknas arbetsraden som timpris gånger faktisk tid delad med 60. `JobItem` representerar material eller tillägg med egen mängd, à-pris och momssats. Arbetsraden använder `laborVatPercent`.
-
-Beräkna med Prisma Decimal. Avrunda varje rads belopp exklusive moms och därefter radens moms till två decimaler med halv uppåt. Summera de avrundade raderna. Spara decimalvärden som strängar i JSON och datum i ISO-format.
-
-Snapshot version 1 bör innehålla `version`, `currency`, `jobId`, titel, adresser, kundens namn och faktureringsuppgifter, prisform, faktisk tid, godkännandets namn och tid samt rader med beskrivning, mängd, enhet, à-pris, momssats och radbelopp. Spara också totalsummorna exklusive moms, moms och inklusive moms. Kontrollera JSON-formatet i serveråtgärden innan underlaget skrivs.
-
-`Customer` stödjer privatpersoner och företag. `Vehicle` är valfritt på uppdrag. Checklistan sorteras efter `position` och varje punkt är klar när `completedAt` har ett värde.
-
-## Körtid mellan uppdrag
-
-För automatisk körtid i Sverige, ange en HERE-nyckel med åtkomst till Geocoding & Search och Routing i `.env` som `HERE_API_KEY`, och starta om Next.js. Flyttadresserna används som indata till HERE. Registrera fordonets höjd och totalvikt under **Fordon** och välj fordon och eventuell släpvagn under **Planering** på uppdraget. Körtiden räknas för en gemensam dagsplan, med startklockslag för varje etapp. Lämna de manuella fälten tomma för automatisk ruttberäkning. När en rutt inte kan beräknas anger du föregående slutadress och tiden till nästa etapp manuellt. Beräkningen använder uppskattad körtid utan tidsberoende trafik. Kontrollera kombinationens mått och vikt manuellt när släpet påverkar vägvalet.
-
-## Inloggning och personal
-
-1. Kör `npm run db:deploy` för att lägga till användarroller. Befintliga konton får rollen `staff`.
-2. Ange en slumpmässig startnyckel som `BOOTSTRAP_ADMIN_TOKEN` i `.env` och starta om appen vid behov. Generera till exempel en nyckel med `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
-3. Öppna `/setup`, ange startnyckeln och välj e-post och lösenord för den första administratören. När ett administratörskonto finns stängs installationssidan. Därefter kan du ta bort startnyckeln ur `.env`.
-4. Logga in som administratör och skapa personalkonton under **Personal**. Administratören väljer ett lösenord per konto och förmedlar det separat till medarbetaren. Självregistrering är avstängd.
-5. Tilldela personal på ett uppdrag. Medarbetare kan logga in och se sina tilldelade arbetsorder under **Mina uppdrag**. Kundregister, fakturaunderlag, fordonsadministration och bokningsåtgärder kräver administratörsrollen.
+Kundlänkar som ska öppnas på andra enheter kräver att appens adress går att nå där. För ankomstregistrering på en surfplatta krävs HTTPS och platsbehörighet. Betalningssätt sparas i offerten. Betalningen hanteras utanför appen och kundgodkännandet registreras manuellt av arbetsledaren.
