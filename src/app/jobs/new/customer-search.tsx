@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Button } from "../../../components/ui/button";
 import { searchCustomers, type CustomerMatch } from "./customer-search-action";
 import { CustomerWarning } from "../customer-warning";
 import searchStyles from "../../search.module.css";
@@ -45,10 +46,12 @@ export function CustomerSearch({ onSelect, initialCustomers, initialMore, archiv
                 onChange={(event) => setValues({ ...values, [name]: event.target.value })} />
             </label>
           ))}
-          <button type="submit">{pending ? "Söker…" : "Sök kund"}</button>
+          {onSelect
+            ? <Button type="submit" disabled={pending}>{pending ? "Söker…" : "Sök kund"}</Button>
+            : <button type="submit">{pending ? "Söker…" : "Sök kund"}</button>}
         </fieldset>
       </form>
-      {state.error && <p role="alert">{state.error}</p>}
+      {state.error && <p role="alert" className={onSelect ? styles.error : undefined}>{state.error}</p>}
       {matches && matches.length === 0 && (
         <p role="status">{state.matches ? "Inga kunder matchar sökningen." : "Inga kunder finns registrerade ännu."}</p>
       )}

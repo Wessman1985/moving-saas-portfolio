@@ -2,6 +2,7 @@
 
 import { VehicleSelection, type VehicleOption } from "../../vehicles/vehicle-selection";
 import { useActionState, useState } from "react";
+import { Button } from "../../../components/ui/button";
 import { maxEstimatedMinutes } from "../../../lib/duration";
 import { DurationFields } from "../duration-fields";
 import { PaymentOptions } from "../payment-method";
@@ -14,6 +15,7 @@ import type { CustomerMatch } from "./customer-search-action";
 import { createQuote, type QuoteFormState } from "./actions";
 import { moveAddressFields, moveAddressGroups } from "./move-addresses";
 import styles from "./quote.module.css";
+import "../../ui.css";
 
 function ConditionFields({ unloading, state }: { unloading: boolean; state: QuoteFormState }) {
   const stairs = unloading ? "unloadingStairCount" : "stairCount";
@@ -102,7 +104,7 @@ export function QuoteForm({ vehicles, initial, requestId }: {
         {selectedCustomer ? (
           <div key={selectedCustomer.id}>
             <input type="hidden" name="existingCustomerId" value={selectedCustomer.id} />
-            <CustomerFields disabled={pending} readOnly values={{
+            <CustomerFields fieldsetClassName={styles.customerFields} disabled={pending} readOnly values={{
               customerType: selectedCustomer.type,
               customerName: selectedCustomer.name,
               phone: selectedCustomer.phone ?? "",
@@ -114,19 +116,19 @@ export function QuoteForm({ vehicles, initial, requestId }: {
               customerReference: state.customerValues?.customerReference,
             }} />
             <CustomerWarning note={selectedCustomer.bookingWarning} />
-            <button type="button" disabled={pending} onClick={() => setSelectedCustomer(null)}>Byt kund</button>
+            <Button type="button" disabled={pending} onClick={() => setSelectedCustomer(null)}>Byt kund</Button>
           </div>
         ) : <>
-          <CustomerFields values={{ ...state.customerValues, ...billingAddress }} disabled={pending}
+          <CustomerFields fieldsetClassName={styles.customerFields} values={{ ...state.customerValues, ...billingAddress }} disabled={pending}
             onBillingAddressChange={(name, value) => {
               setBillingAddress(address => ({ ...address, [name]: value }));
               setCopiedAddress(false);
             }} />
           <div className={styles.billingAddressAction}>
-            <button type="button" onClick={copyLoadingAddress}
+            <Button type="button" className="max-w-full whitespace-normal text-center" onClick={copyLoadingAddress}
               disabled={pending || !fromStreet.trim() || !fromPostalCode.trim() || !fromCity.trim()}>
               Använd lastningsadressen som fakturaadress
-            </button>
+            </Button>
             {copiedAddress ? <p role="status">Lastningsadressen kopierades till kunduppgifterna.</p>
               : (!fromStreet.trim() || !fromPostalCode.trim() || !fromCity.trim()) && (
                 <p>Fyll först i gatuadress, postnummer och ort under Flytt från.</p>
