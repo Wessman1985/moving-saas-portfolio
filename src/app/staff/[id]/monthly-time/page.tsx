@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Badge } from "../../../../components/ui/badge";
+import { Button } from "../../../../components/ui/button";
+import { Card } from "../../../../components/ui/card";
 import { notFound } from "next/navigation";
 import { requireViewer } from "../../../../lib/access";
 import { formatBookingNumber } from "../../../../lib/booking-number";
@@ -16,6 +19,7 @@ import { activityLabels, isActivityCategory } from "../../time-activities";
 import { ApproveDay, DayForm, QuickDayAction } from "./day-form";
 import { AcceptCorrection, CorrectionForm } from "./correction-form";
 import styles from "./monthly.module.css";
+import "../../../ui.css";
 
 const labels = { unreported: "Orapporterad", reported: "Rapporterad", approved: "Godkänd", rejected: "Nekad" };
 const dayFormat = new Intl.DateTimeFormat("sv-SE", {
@@ -100,10 +104,10 @@ export default async function MonthlyTimePage({ params, searchParams }: {
           })}</ul>
         </div>
       )}
-      <form className={search.row} method="get">
+      <form className={search.jobSearch} method="get">
         <label htmlFor="daily-report-month">Månad</label>
         <input id="daily-report-month" name="month" type="month" key={month} defaultValue={month} required />
-        <button type="submit">Visa</button>
+        <Button type="submit">Visa</Button>
       </form>
       <ActivityForm key={month} action={addTimeActivity.bind(null, id)}
         day={moveDateKey(new Date()).startsWith(month) ? moveDateKey(new Date()) : `${month}-01`} />
@@ -134,76 +138,78 @@ export default async function MonthlyTimePage({ params, searchParams }: {
           const quickApprove = admin && status === "reported" && (viewer.id !== id || !report?.revisionReason);
           const action = updateDailyTime.bind(null, id, day, report?.updatedAt.toISOString() ?? null);
           return (
-            <li className={styles.day} data-quick={quickReport || quickApprove} key={day} id={`day-${day}`}>
-              <details open={rejected || undefined}>
-                <summary className={styles.row}>
-                  <time dateTime={day}>{label}</time>
-                  <span><span className={styles.cellLabel}>Arbetad tid</span>
-                    {time === null ? "Ingen tid" : `${report ? "" : "Förslag "}${formatDuration(time)}`}
-                    {roundedTime !== null && roundedTime !== time && <small style={{ display: "block" }}>Avrundat {formatDuration(roundedTime)}</small>}
-                  </span>
-                  <span><span className={styles.cellLabel}>Övertid</span>{roundedTime === null ? "–" : formatDuration(dailyOvertime(roundedTime))}</span>
-                  <span>
-                    {(report?.workedMinutes !== 0 || rejected) && <>
-                      <span className={styles.cellLabel}>Status</span>
-                      <strong className={styles.status} data-status={status}>{labels[status]}</strong>
-                    </>}
-                  </span>
-                  {(revise || status !== "approved" && !report?.correctionReason) && <span className={styles.edit} title="Ändra tid"><span aria-hidden="true">✎</span><span className={styles.srOnly}>Ändra tid</span></span>}
-                </summary>
-                <div className={styles.details}>
-                  {report?.correctionReason && report.correctedMinutes !== null && (
-                    <div className={rejected ? styles.rejected : undefined}>
-                      <strong>{rejected ? `Föreslagen tid ${formatDuration(report.correctedMinutes)}`
-                        : report.approvedAt ? "Ändringen är bekräftad" : "Ändringen är bekräftad och väntar på admin"}</strong>
-                      <p className={styles.notes}>Orsak: {report.correctionReason}</p>
-                      {rejected && viewer.id === id && <AcceptCorrection action={action} />}
-                    </div>
-                  )}
-                  {!!report?.activities.length && (
-                    <div>
-                      <strong>Övrig arbetstid</strong>
-                      <ul>
-                        {report.activities.map(activity => <li key={activity.id}>
-                          {isActivityCategory(activity.category) ? activityLabels[activity.category] : "Annat"} · {formatDuration(activity.workedMinutes)}
-                          {activity.notes && <> · <span className={styles.notes}>{activity.notes}</span></>}
-                          {viewer.id === id && (!report.correctionReason || report.approvedAt) && (
-                            <ActivityForm key={report.updatedAt.toISOString()} day={day} existing={activity} requiresReason={!report.isDraft}
-                              action={reviseTimeActivity.bind(null, id, day, activity.id, report.updatedAt.toISOString())} />
-                          )}
-                        </li>)}
-                      </ul>
-                    </div>
-                  )}
-                  {report && suggested !== null && suggested !== time && (
-                    <p>Tid från uppdrag {formatDuration(suggested)}. Dagens sparade tid visas ovan.</p>
-                  )}
-                  {report?.revisionReason && <p className={styles.notes}><strong>Orsak till senaste ändring:</strong> {report.revisionReason}</p>}
-                  {status === "approved" && !revise && <p className={styles.notes}>{report?.notes || "Ingen anteckning."}</p>}
-                  {(revise || status === "unreported" || status === "reported" && !report?.correctionReason || status === "approved" && admin) && (
-                    <DayForm action={action} total={time} notes={report?.notes ?? ""} status={status} admin={admin} revise={revise} />
-                  )}
-                  {admin && status === "reported" && (viewer.id !== id || !report?.revisionReason) && <ApproveDay action={action} />}
-                  {admin && viewer.id !== id && report && (status === "reported" || status === "rejected") && (
-                    <CorrectionForm key={report.updatedAt.toISOString()} action={action}
-                      minutes={report.correctedMinutes ?? report.workedMinutes} reason={rejected ? report.correctionReason ?? "" : ""} />
-                  )}
-                </div>
-              </details>
-              {(quickReport || quickApprove) && <QuickDayAction action={action}
-                minutes={quickReport ? time : undefined} notes={report?.notes ?? ""}
-                label={quickReport ? `Rapportera ${label}` : `Godkänn ${label}`} />}
-              {jobsByDay.has(day) && (
-                <div className={styles.jobLinks}>
-                  <span>Uppdrag</span>
-                  {jobsByDay.get(day)?.map(job => (
-                    <Link key={job.id} href={`${admin ? "/jobs" : "/my-jobs"}/${job.id}`}
-                      aria-label={`${formatBookingNumber(job.bookingNumber)} · ${job.title}`}>
-                      {formatBookingNumber(job.bookingNumber)}
-                    </Link>
-                  ))}
-                </div>
-              )}
+            <li className="min-w-0" data-quick={quickReport || quickApprove} key={day} id={`day-${day}`}>
+              <Card className={`${styles.reportCard} relative gap-0 p-0 wrap-anywhere`}>
+                <details open={rejected || undefined}>
+                  <summary className={styles.row}>
+                    <time dateTime={day}>{label}</time>
+                    <span><span className={styles.cellLabel}>Arbetad tid</span>
+                      {time === null ? "Ingen tid" : `${report ? "" : "Förslag "}${formatDuration(time)}`}
+                      {roundedTime !== null && roundedTime !== time && <small style={{ display: "block" }}>Avrundat {formatDuration(roundedTime)}</small>}
+                    </span>
+                    <span><span className={styles.cellLabel}>Övertid</span>{roundedTime === null ? "–" : formatDuration(dailyOvertime(roundedTime))}</span>
+                    <span>
+                      {(report?.workedMinutes !== 0 || rejected) && <>
+                        <span className={styles.cellLabel}>Status</span>
+                        <Badge className={styles.status} data-status={status}>{labels[status]}</Badge>
+                      </>}
+                    </span>
+                    {(revise || status !== "approved" && !report?.correctionReason) && <span className={styles.edit} title="Ändra tid"><span aria-hidden="true">✎</span><span className={styles.srOnly}>Ändra tid</span></span>}
+                  </summary>
+                  <div className={styles.details}>
+                    {report?.correctionReason && report.correctedMinutes !== null && (
+                      <div className={rejected ? styles.rejected : undefined}>
+                        <strong>{rejected ? `Föreslagen tid ${formatDuration(report.correctedMinutes)}`
+                          : report.approvedAt ? "Ändringen är bekräftad" : "Ändringen är bekräftad och väntar på admin"}</strong>
+                        <p className={styles.notes}>Orsak: {report.correctionReason}</p>
+                        {rejected && viewer.id === id && <AcceptCorrection action={action} />}
+                      </div>
+                    )}
+                    {!!report?.activities.length && (
+                      <div>
+                        <strong>Övrig arbetstid</strong>
+                        <ul>
+                          {report.activities.map(activity => <li key={activity.id}>
+                            {isActivityCategory(activity.category) ? activityLabels[activity.category] : "Annat"} · {formatDuration(activity.workedMinutes)}
+                            {activity.notes && <> · <span className={styles.notes}>{activity.notes}</span></>}
+                            {viewer.id === id && (!report.correctionReason || report.approvedAt) && (
+                              <ActivityForm key={report.updatedAt.toISOString()} day={day} existing={activity} requiresReason={!report.isDraft}
+                                action={reviseTimeActivity.bind(null, id, day, activity.id, report.updatedAt.toISOString())} />
+                            )}
+                          </li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {report && suggested !== null && suggested !== time && (
+                      <p>Tid från uppdrag {formatDuration(suggested)}. Dagens sparade tid visas ovan.</p>
+                    )}
+                    {report?.revisionReason && <p className={styles.notes}><strong>Orsak till senaste ändring:</strong> {report.revisionReason}</p>}
+                    {status === "approved" && !revise && <p className={styles.notes}>{report?.notes || "Ingen anteckning."}</p>}
+                    {(revise || status === "unreported" || status === "reported" && !report?.correctionReason || status === "approved" && admin) && (
+                      <DayForm action={action} total={time} notes={report?.notes ?? ""} status={status} admin={admin} revise={revise} />
+                    )}
+                    {admin && status === "reported" && (viewer.id !== id || !report?.revisionReason) && <ApproveDay action={action} />}
+                    {admin && viewer.id !== id && report && (status === "reported" || status === "rejected") && (
+                      <CorrectionForm key={report.updatedAt.toISOString()} action={action}
+                        minutes={report.correctedMinutes ?? report.workedMinutes} reason={rejected ? report.correctionReason ?? "" : ""} />
+                    )}
+                  </div>
+                </details>
+                {(quickReport || quickApprove) && <QuickDayAction action={action}
+                  minutes={quickReport ? time : undefined} notes={report?.notes ?? ""}
+                  label={quickReport ? `Rapportera ${label}` : `Godkänn ${label}`} />}
+                {jobsByDay.has(day) && (
+                  <div className={styles.jobLinks}>
+                    <span>Uppdrag</span>
+                    {jobsByDay.get(day)?.map(job => (
+                      <Link key={job.id} href={`${admin ? "/jobs" : "/my-jobs"}/${job.id}`}
+                        aria-label={`${formatBookingNumber(job.bookingNumber)} · ${job.title}`}>
+                        {formatBookingNumber(job.bookingNumber)}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </Card>
             </li>
           );
         })}

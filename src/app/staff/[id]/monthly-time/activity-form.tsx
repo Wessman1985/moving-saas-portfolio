@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "../../../../components/ui/button";
 import { splitDuration } from "../../../../lib/duration";
 import { activityLabels } from "../../time-activities";
 import styles from "./monthly.module.css";
@@ -34,11 +35,11 @@ export function ActivityForm({ day, action, existing, requiresReason = false }: 
           <label>Anteckning<textarea name="notes" rows={2} maxLength={2000} defaultValue={existing?.notes} /></label>
           {requiresReason && <label>Orsak till ändringen<textarea name="reason" rows={2} maxLength={2000} required /></label>}
           <div className={styles.dayActions}>
-            <button type="submit" name="intent" value="save">{pending ? "Sparar…" : existing ? "Spara ändring" : "Lägg till tid"}</button>
-            {existing && <button type="submit" name="intent" value="remove" formNoValidate
+            <Button type="submit" name="intent" value="save">{pending ? "Sparar…" : existing ? "Spara ändring" : "Lägg till tid"}</Button>
+            {existing && <Button type="submit" variant="outline" name="intent" value="remove" formNoValidate
               onClick={event => { if (!window.confirm("Ta bort den här aktiviteten från tidrapporten?")) event.preventDefault(); }}>
               Ta bort aktivitet
-            </button>}
+            </Button>}
           </div>
         </fieldset>
         {state.error && <p role="alert">{state.error}</p>}

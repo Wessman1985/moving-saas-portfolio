@@ -1,5 +1,6 @@
 .days {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   list-style: none;
   padding: 0;
@@ -64,7 +65,7 @@ details[open] > .row time::before { content: "▾ "; }
   border: 1px solid var(--line);
   color: var(--accent);
 }
-.day[data-quick="true"] .edit { margin-inline-end: 2.8rem; }
+[data-quick="true"] .edit { margin-inline-end: 2.8rem; }
 .quickButton {
   position: absolute;
   inset-block-start: 0.75rem;
@@ -85,13 +86,11 @@ details[open] > .row time::before { content: "▾ "; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.days li:target { border-color: var(--accent); }
+.days > li:target > .reportCard { border-color: var(--accent); }
 
 .status {
   justify-self: start;
   background: var(--canvas);
-  border-radius: 0.35rem;
-  padding: 0.18rem 0.45rem;
 }
 .status[data-status="reported"] { background: #e8effb; }
 .status[data-status="approved"] { background: var(--accent-soft); }
@@ -109,7 +108,7 @@ details[open] > .row time::before { content: "▾ "; }
 .notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .form label { display: grid; gap: 0.2rem; margin-bottom: 0.55rem; }
-.form input, .form select, .form textarea, .details button, .approval button {
+.form input, .form select, .form textarea {
   box-sizing: border-box;
   max-width: 100%;
   padding: 0.45rem;
@@ -119,7 +118,6 @@ details[open] > .row time::before { content: "▾ "; }
   color: var(--ink);
   font: inherit;
 }
-.details button, .approval button { cursor: pointer; border-color: var(--accent); }
 .duration { display: grid; gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 7rem)); }
 .form textarea { width: 100%; resize: vertical; }
 .dayActions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

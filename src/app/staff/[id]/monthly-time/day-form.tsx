@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "../../../../components/ui/button";
 import { splitDuration } from "../../../../lib/duration";
 import styles from "./monthly.module.css";
+import "../../../ui.css";
 
 type State = { error?: string; message?: string };
 
@@ -35,13 +37,13 @@ export function DayForm({ action, total, notes, status, admin, revise }: {
           <label>Övrig information<textarea name="notes" rows={3} maxLength={2000} defaultValue={notes} /></label>
           {revise && <label>Orsak till ändringen<textarea name="reason" rows={2} maxLength={2000} required /></label>}
           <div className={styles.dayActions}>
-            {status === "unreported" && <button name="intent" value="save-draft">Spara som orapporterad</button>}
-            <button name="intent" value={revise ? "revise" : "report"}>
+            {status === "unreported" && <Button type="submit" variant="outline" name="intent" value="save-draft">Spara som orapporterad</Button>}
+            <Button type="submit" name="intent" value={revise ? "revise" : "report"}>
               {revise ? "Skicka för nytt godkännande" : status === "reported" ? "Spara ändringar" : "Rapportera dagen"}
-            </button>
+            </Button>
           </div>
         </>}
-        {admin && status === "approved" && !revise && <button name="intent" value="reopen">Öppna för ändring</button>}
+        {admin && status === "approved" && !revise && <Button type="submit" variant="outline" name="intent" value="reopen">Öppna för ändring</Button>}
       </fieldset>
       {state.error && <p role="alert">{state.error}</p>}
       {state.message && <p role="status">{state.message}</p>}
@@ -53,7 +55,7 @@ export function ApproveDay({ action }: { action: (state: State, form: FormData) 
   const [state, submit, pending] = useActionState(action, {});
   return (
     <form action={submit}>
-      <button name="intent" value="approve" disabled={pending}>Godkänn sparad tid</button>
+      <Button type="submit" name="intent" value="approve" disabled={pending}>Godkänn sparad tid</Button>
       {state.error && <p role="alert">{state.error}</p>}
     </form>
   );
