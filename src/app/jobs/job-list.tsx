@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Badge } from "../../components/ui/badge";
 import { Card } from "../../components/ui/card";
 import type { JobStatus } from "../../generated/prisma/enums";
 import { moveDateKey } from "../../lib/move-date";
 import { formatBookingNumber } from "../../lib/booking-number";
 import { getPrisma } from "../../lib/prisma";
 import { MoveDateTime } from "./move-date-time";
+import { JobStatusBadge } from "./job-status-badge";
 import { jobStatusLabels, quoteStatusLabels } from "./status";
 import styles from "../overview.module.css";
 import "../ui.css";
@@ -102,10 +102,7 @@ export function JobList({ jobs }: { jobs: ListedJob[] }) {
                 <Link className={styles.title} href={`/jobs/${job.id}`}>{job.title}</Link>
                 <p className={styles.customer}>{formatBookingNumber(job.bookingNumber)} · {job.customer.name}{activity && ` · ${activity}`}</p>
               </div>
-              <Badge className={styles.status} data-status={job.status}>
-                {jobStatusLabels[job.status]}
-                {job.status === "QUOTE" && ` · ${quoteStatusLabels[job.quoteStatus]}`}
-              </Badge>
+              <JobStatusBadge status={job.status} quoteStatus={job.quoteStatus} />
             </div>
             <details className={styles.details}>
               <summary>Planering</summary>

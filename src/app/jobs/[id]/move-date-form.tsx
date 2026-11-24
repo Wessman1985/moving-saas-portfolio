@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "../../../components/ui/button";
+
 import Link from "next/link";
 import { VehicleSelection, type VehicleOption } from "../../vehicles/vehicle-selection";
 import { useActionState, useState } from "react";
@@ -64,7 +66,7 @@ export function MoveDateForm({
   );
 
   return (
-    <form action={action} className={styles.workForm}>
+    <form action={action} className={`${styles.workForm} ${styles.planningForm}`}>
       <fieldset disabled={pending}>
         <legend>Planering</legend>
         <label className={styles.field}>
@@ -120,10 +122,10 @@ export function MoveDateForm({
             {errorText("loadingTravel.from")}
           </label>
           {previousAddresses?.loading && loadingFrom !== previousAddresses.loading && (
-            <div className={styles.actions}><button type="button"
+            <div className={styles.actions}><Button type="button" variant="outline" className="max-w-full whitespace-normal text-left"
               onClick={() => setLoadingFrom(previousAddresses.loading ?? "")}>
               Använd {previousAddresses.loading}
-            </button></div>
+            </Button></div>
           )}
           <label className={styles.field}>
             Körtid till lastning i minuter
@@ -139,10 +141,10 @@ export function MoveDateForm({
             {errorText("unloadingTravel.from")}
           </label>
           {previousAddresses?.unloading && unloadingFrom !== previousAddresses.unloading && (
-            <div className={styles.actions}><button type="button"
+            <div className={styles.actions}><Button type="button" variant="outline" className="max-w-full whitespace-normal text-left"
               onClick={() => setUnloadingFrom(previousAddresses.unloading ?? "")}>
               Använd {previousAddresses.unloading}
-            </button></div>
+            </Button></div>
           )}
           <label className={styles.field}>
             Körtid till lossning i minuter
@@ -154,9 +156,9 @@ export function MoveDateForm({
         </details>
       </fieldset>
       <div className={styles.actions}>
-        <button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? "Sparar…" : "Spara planering"}
-        </button>
+        </Button>
       </div>
       {showConfirmation && (
         <p role="status">{saved.vehicleName ? `Planeringen sparades med ${saved.vehicleName}.` : "Planeringen sparades."}</p>

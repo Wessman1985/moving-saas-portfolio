@@ -1,5 +1,8 @@
 import { requireAdmin } from "../../../lib/access";
 import Link from "next/link";
+import { Card } from "../../../components/ui/card";
+import { JobStatusBadge } from "../job-status-badge";
+import "../../ui.css";
 import { notFound } from "next/navigation";
 import { formatDuration } from "../../../lib/duration";
 import { moveDateKey } from "../../../lib/move-date";
@@ -9,7 +12,7 @@ import { bookingPlanError, capacityError, planningTimes, previousStopAddresses, 
 import { elevatorLabels, moveConditionChecks, unloadingConditionChecks } from "../move-conditions";
 import { CustomerWarning } from "../customer-warning";
 import { MoveDateTime } from "../move-date-time";
-import { jobIdPattern, jobStatusLabels, quoteStatusLabels } from "../status";
+import { jobIdPattern, quoteStatusLabels } from "../status";
 import { CustomerForm } from "./customer-form";
 import { JobItems } from "./job-items";
 import { MoveDateForm } from "./move-date-form";
@@ -94,57 +97,59 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         <span className={styles.bookingNumber}>{formatBookingNumber(job.bookingNumber)}</span>
       </div>
       <h1>{job.title}</h1>
-      <dl className={styles.details}>
-        <dt>Uppdragsstatus</dt><dd>{jobStatusLabels[job.status]}</dd>
-        <dt>Offertstatus</dt><dd>{quoteStatusLabels[job.quoteStatus]}</dd>
-        <dt>Kund</dt><dd>{customer.name}</dd>
-        {job.vehicle && <><dt>Fordon</dt><dd>{job.vehicle.registrationNumber} · {job.vehicle.name}{job.hasTrailer && " · Med släp"}</dd></>}
-        {!customerEditable && <>
-          <dt>Kundtyp</dt><dd>{customer.type === "COMPANY" ? "Företag" : "Privatperson"}</dd>
-          {customer.phone && <><dt>Telefon</dt><dd>{customer.phone}</dd></>}
-          {customer.email && <><dt>E-post</dt><dd>{customer.email}</dd></>}
-          {(customer.billingAddress || customer.billingPostalCode || customer.billingCity) && (
-            <><dt>Fakturaadress</dt>
-              <dd>{[customer.billingAddress, [customer.billingPostalCode, customer.billingCity].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</dd></>
+      <Card className="mb-5">
+        <dl className={styles.details}>
+          <dt>Uppdragsstatus</dt><dd><JobStatusBadge status={job.status} /></dd>
+          <dt>Offertstatus</dt><dd>{quoteStatusLabels[job.quoteStatus]}</dd>
+          <dt>Kund</dt><dd>{customer.name}</dd>
+          {job.vehicle && <><dt>Fordon</dt><dd>{job.vehicle.registrationNumber} · {job.vehicle.name}{job.hasTrailer && " · Med släp"}</dd></>}
+          {!customerEditable && <>
+            <dt>Kundtyp</dt><dd>{customer.type === "COMPANY" ? "Företag" : "Privatperson"}</dd>
+            {customer.phone && <><dt>Telefon</dt><dd>{customer.phone}</dd></>}
+            {customer.email && <><dt>E-post</dt><dd>{customer.email}</dd></>}
+            {(customer.billingAddress || customer.billingPostalCode || customer.billingCity) && (
+              <><dt>Fakturaadress</dt>
+                <dd>{[customer.billingAddress, [customer.billingPostalCode, customer.billingCity].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</dd></>
+            )}
+            {customer.organizationNumber && <><dt>Organisationsnummer</dt><dd>{customer.organizationNumber}</dd></>}
+            {job.customerReference && <><dt>Er referens</dt><dd>{job.customerReference}</dd></>}
+          </>}
+          <dt>Lastningsdatum</dt>
+          <dd><MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></dd>
+          <dt>Lossningsdatum</dt>
+          <dd><MoveDateTime date={job.unloadingAt} clock={job.unloadingClock} /></dd>
+          <dt>Från</dt><dd>{job.fromAddress}</dd>
+          <dt>Till</dt><dd>{job.toAddress}</dd>
+          {job.areaSquareMeters != null && (
+            <><dt>Yta vid lastning</dt><dd>{job.areaSquareMeters.toString().replace(".", ",")} m²</dd></>
           )}
-          {customer.organizationNumber && <><dt>Organisationsnummer</dt><dd>{customer.organizationNumber}</dd></>}
-          {job.customerReference && <><dt>Er referens</dt><dd>{job.customerReference}</dd></>}
-        </>}
-        <dt>Lastningsdatum</dt>
-        <dd><MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></dd>
-        <dt>Lossningsdatum</dt>
-        <dd><MoveDateTime date={job.unloadingAt} clock={job.unloadingClock} /></dd>
-        <dt>Från</dt><dd>{job.fromAddress}</dd>
-        <dt>Till</dt><dd>{job.toAddress}</dd>
-        {job.areaSquareMeters != null && (
-          <><dt>Yta vid lastning</dt><dd>{job.areaSquareMeters.toString().replace(".", ",")} m²</dd></>
-        )}
-        {job.stairCount != null && <><dt>Trappor vid lastning</dt><dd>{job.stairCount}</dd></>}
-        {job.elevatorType && <><dt>Hiss vid lastning</dt><dd>{elevatorLabels[job.elevatorType]}</dd></>}
-        {conditions.length > 0 && <><dt>Tillval vid lastning</dt><dd>{conditions.join(", ")}</dd></>}
-        {job.unloadingStairCount != null && <><dt>Trappor vid lossning</dt><dd>{job.unloadingStairCount}</dd></>}
-        {job.unloadingElevatorType && <><dt>Hiss vid lossning</dt><dd>{elevatorLabels[job.unloadingElevatorType]}</dd></>}
-        {unloadingConditions.length > 0 && <><dt>Tillval vid lossning</dt><dd>{unloadingConditions.join(", ")}</dd></>}
-        <dt>{hourly ? "Timpris" : "Fastpris"}</dt>
-        <dd>{price ? `${currency.format(price.toNumber())}${hourly ? "/timme" : ""} exkl. moms` : "Saknas"}</dd>
-        {job.estimatedMinutes != null && (
-          <><dt>Uppskattad tid</dt><dd>{formatDuration(job.estimatedMinutes)}</dd></>
-        )}
-        {job.quoteSentAt && (
-          <><dt>Markerad som skickad</dt><dd>{dateTime.format(job.quoteSentAt)}</dd></>
-        )}
-        {job.quoteAcceptedAt && (
-          <><dt>Accepterad</dt><dd>{dateTime.format(job.quoteAcceptedAt)}</dd></>
-        )}
-        {!editable && job.actualMinutes != null && (
-          <><dt>Faktisk arbetstid</dt><dd>{formatDuration(job.actualMinutes)}</dd></>
-        )}
-        {hourly && job.billByStartedHalfHour && <><dt>Debitering</dt><dd>Per påbörjad halvtimme</dd></>}
-        {job.completedAt && <><dt>Utförd</dt><dd>{dateTime.format(job.completedAt)}</dd></>}
-        {job.approvedAt && (
-          <><dt>Kundgodkännande</dt><dd>{job.approvedByName} · {dateTime.format(job.approvedAt)}</dd></>
-        )}
-      </dl>
+          {job.stairCount != null && <><dt>Trappor vid lastning</dt><dd>{job.stairCount}</dd></>}
+          {job.elevatorType && <><dt>Hiss vid lastning</dt><dd>{elevatorLabels[job.elevatorType]}</dd></>}
+          {conditions.length > 0 && <><dt>Tillval vid lastning</dt><dd>{conditions.join(", ")}</dd></>}
+          {job.unloadingStairCount != null && <><dt>Trappor vid lossning</dt><dd>{job.unloadingStairCount}</dd></>}
+          {job.unloadingElevatorType && <><dt>Hiss vid lossning</dt><dd>{elevatorLabels[job.unloadingElevatorType]}</dd></>}
+          {unloadingConditions.length > 0 && <><dt>Tillval vid lossning</dt><dd>{unloadingConditions.join(", ")}</dd></>}
+          <dt>{hourly ? "Timpris" : "Fastpris"}</dt>
+          <dd>{price ? `${currency.format(price.toNumber())}${hourly ? "/timme" : ""} exkl. moms` : "Saknas"}</dd>
+          {job.estimatedMinutes != null && (
+            <><dt>Uppskattad tid</dt><dd>{formatDuration(job.estimatedMinutes)}</dd></>
+          )}
+          {job.quoteSentAt && (
+            <><dt>Markerad som skickad</dt><dd>{dateTime.format(job.quoteSentAt)}</dd></>
+          )}
+          {job.quoteAcceptedAt && (
+            <><dt>Accepterad</dt><dd>{dateTime.format(job.quoteAcceptedAt)}</dd></>
+          )}
+          {!editable && job.actualMinutes != null && (
+            <><dt>Faktisk arbetstid</dt><dd>{formatDuration(job.actualMinutes)}</dd></>
+          )}
+          {hourly && job.billByStartedHalfHour && <><dt>Debitering</dt><dd>Per påbörjad halvtimme</dd></>}
+          {job.completedAt && <><dt>Utförd</dt><dd>{dateTime.format(job.completedAt)}</dd></>}
+          {job.approvedAt && (
+            <><dt>Kundgodkännande</dt><dd>{job.approvedByName} · {dateTime.format(job.approvedAt)}</dd></>
+          )}
+        </dl>
+      </Card>
       {customerEditable && (
         <CustomerForm jobId={id} version={customer.updatedAt.toISOString()}
           values={{
