@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Badge } from "../../components/ui/badge";
+import { Card } from "../../components/ui/card";
 import type { JobStatus } from "../../generated/prisma/enums";
 import { moveDateKey } from "../../lib/move-date";
 import { formatBookingNumber } from "../../lib/booking-number";
@@ -6,6 +8,7 @@ import { getPrisma } from "../../lib/prisma";
 import { MoveDateTime } from "./move-date-time";
 import { jobStatusLabels, quoteStatusLabels } from "./status";
 import styles from "../overview.module.css";
+import "../ui.css";
 
 const currency = new Intl.NumberFormat("sv-SE", { style: "currency", currency: "SEK" });
 const dateTime = new Intl.DateTimeFormat("sv-SE", {
@@ -89,36 +92,38 @@ export function JobList({ jobs }: { jobs: ListedJob[] }) {
   return (
     <ul className={styles.list}>
       {jobs.map(({ job, activity }) => (
-        <li key={`${job.id}:${activity ?? ""}`} className={styles.job}>
-          <div className={styles.row}>
-            <div>
-              {job.scheduledAt && (
-                <p className={styles.loadingDate}>Lastning <MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></p>
-              )}
-              <Link className={styles.title} href={`/jobs/${job.id}`}>{job.title}</Link>
-              <p className={styles.customer}>{formatBookingNumber(job.bookingNumber)} · {job.customer.name}{activity && ` · ${activity}`}</p>
+        <li key={`${job.id}:${activity ?? ""}`}>
+          <Card className={styles.job}>
+            <div className={styles.row}>
+              <div>
+                {job.scheduledAt && (
+                  <p className={styles.loadingDate}>Lastning <MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></p>
+                )}
+                <Link className={styles.title} href={`/jobs/${job.id}`}>{job.title}</Link>
+                <p className={styles.customer}>{formatBookingNumber(job.bookingNumber)} · {job.customer.name}{activity && ` · ${activity}`}</p>
+              </div>
+              <Badge className={styles.status} data-status={job.status}>
+                {jobStatusLabels[job.status]}
+                {job.status === "QUOTE" && ` · ${quoteStatusLabels[job.quoteStatus]}`}
+              </Badge>
             </div>
-            <span className={styles.status} data-status={job.status}>
-              {jobStatusLabels[job.status]}
-              {job.status === "QUOTE" && ` · ${quoteStatusLabels[job.quoteStatus]}`}
-            </span>
-          </div>
-          <details className={styles.details}>
-            <summary>Planering</summary>
-            <div className={styles.planningSections}>
-              <section>
-                <h3>Tilldelat fordon</h3>
-                <p>{job.vehicle ? `${job.vehicle.registrationNumber} · ${job.vehicle.name}` : "Inget fordon tilldelat."}</p>
-              </section>
-              <section>
-                <h3>Tilldelad personal</h3>
-                {job.assignedStaff.length ? (
-                  <ul>{job.assignedStaff.map((person) => <li key={person.id}>{person.name}</li>)}</ul>
-                ) : <p>Ingen personal tilldelad.</p>}
-              </section>
-            </div>
-          </details>
-          <JobDetails job={job} />
+            <details className={styles.details}>
+              <summary>Planering</summary>
+              <div className={styles.planningSections}>
+                <section>
+                  <h3>Tilldelat fordon</h3>
+                  <p>{job.vehicle ? `${job.vehicle.registrationNumber} · ${job.vehicle.name}` : "Inget fordon tilldelat."}</p>
+                </section>
+                <section>
+                  <h3>Tilldelad personal</h3>
+                  {job.assignedStaff.length ? (
+                    <ul>{job.assignedStaff.map((person) => <li key={person.id}>{person.name}</li>)}</ul>
+                  ) : <p>Ingen personal tilldelad.</p>}
+                </section>
+              </div>
+            </details>
+            <JobDetails job={job} />
+          </Card>
         </li>
       ))}
     </ul>

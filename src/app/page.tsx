@@ -1,6 +1,7 @@
 import { requireAdmin } from "../lib/access";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "../components/ui/button";
 import { moveDateKey } from "../lib/move-date";
 import { activityOn, getJobs, JobList, type ListedJob } from "./jobs/job-list";
 import styles from "./overview.module.css";
@@ -40,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
     <main className={styles.page}>
       <header className={styles.pageHeader}>
         <h1>Uppdrag</h1>
-        <Link href="/jobs/search" className={styles.searchButton}>Sök uppdrag</Link>
+        <Button asChild><Link href="/jobs/search">Sök uppdrag</Link></Button>
       </header>
       {created === "quote" && <p role="status">Offerten sparades.</p>}
       {deleted === "quote" && <p role="status">Offerten togs bort.</p>}

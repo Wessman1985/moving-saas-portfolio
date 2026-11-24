@@ -1,0 +1,14 @@
+/* Keep the existing HTML defaults while introducing Tailwind utilities. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--surface);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-ring: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+}

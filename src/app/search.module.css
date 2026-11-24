@@ -1,3 +1,43 @@
+.jobSearch {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  max-width: 27rem;
+  margin: 1.25rem 0;
+}
+
+.jobSearch label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.jobSearch :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #768d89;
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.jobSearch > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .jobSearch {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .jobSearch label { grid-column: 1 / -1; }
+}
+
 .row {
   display: grid;
   grid-template-columns: minmax(0, 7rem) minmax(0, 13rem) auto;

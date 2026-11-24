@@ -1,5 +1,7 @@
 .page {
-  max-width: 56rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 58rem;
   margin: 2rem auto;
   padding: 0 1rem;
   font-family: system-ui, sans-serif;
@@ -14,6 +16,7 @@
 
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   margin: 0;
   padding: 0;
@@ -21,11 +24,8 @@
 }
 
 .job {
-  padding: 0.85rem 1rem;
-  border: 1px solid #b5c7c4;
-  border-radius: 0.5rem;
+  gap: 0;
   overflow-wrap: anywhere;
-  background: var(--surface);
 }
 
 .title {
@@ -40,12 +40,8 @@
 }
 
 .status {
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.35rem;
   background: #eef1f0;
   color: #344440;
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .status[data-status="WORK_ORDER"] {
@@ -116,17 +112,11 @@
 
 .pageHeader h1 { margin: 0; }
 
-.searchButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border-radius: 0.4rem;
-  background: var(--accent);
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
+@media (max-width: 20rem) {
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .otherJobs {
@@ -145,7 +135,7 @@
   color: var(--ink);
 }
 
-.otherJobs[open] summary {
+.otherJobs[open] > summary {
   margin-bottom: 0.65rem;
 }
 

@@ -113,6 +113,25 @@
   min-width: 0;
 }
 
+@media screen and (max-width: 20rem) {
+  .inner {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+
+  .brand {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .mark { flex-shrink: 0; }
+
+  .toggle {
+    flex-shrink: 0;
+    padding-inline: 0.55rem;
+  }
+}
+
 .adminLayout .header {
   --ink: #f2f8f5;
   --line: #36554b;

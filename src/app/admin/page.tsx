@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
 import { requireAdmin } from "../../lib/access";
 import { moveDateFormat, moveDateKey, parseMoveDate } from "../../lib/move-date";
 import { activityOn, getJobs, JobList } from "../jobs/job-list";
 import styles from "./dashboard.module.css";
+import "../ui.css";
 
 const cards = [
   { status: "QUOTE", label: "Öppna offerter" },
@@ -41,16 +44,20 @@ export default async function AdminDashboard() {
       <header className={styles.heading}>
         <div>
           <p className={styles.date}><time dateTime={today}>{dateFormat.format(now)}</time></p>
-          <h1>Administrationsöversikt</h1>
+          <h1>Översikt</h1>
         </div>
-        <Link className={styles.primary} href="/jobs/new">+ Skapa offert</Link>
+        <Button asChild><Link href="/jobs/new">+ Skapa offert</Link></Button>
       </header>
       <ul className={styles.cards} aria-label="Uppdrag per status">
         {cards.map(({ status, label }) => (
           <li key={status}>
-            <Link className={styles.card} href={`/jobs/search?status=${status}`}>
-              <span>{label}</span>
-              <strong>{jobs.filter(job => job.status === status).length}</strong>
+            <Link className="group block h-full text-card-foreground! no-underline!" href={`/jobs/search?status=${status}`}>
+              <Card className="h-full justify-between group-hover:border-primary group-hover:bg-accent-soft">
+                <span>{label}</span>
+                <strong className="text-3xl leading-tight text-primary tabular-nums">
+                  {jobs.filter(job => job.status === status).length}
+                </strong>
+              </Card>
             </Link>
           </li>
         ))}
@@ -62,7 +69,7 @@ export default async function AdminDashboard() {
           <Link href="/">Visa alla uppdrag</Link>
         </div>
         {todaysJobs.length > 0 ? <JobList jobs={todaysJobs} /> : (
-          <p className={styles.empty}>Ingen bokad lastning eller lossning idag.</p>
+          <Card><p className="m-0">Ingen bokad lastning eller lossning idag.</p></Card>
         )}
       </section>
       <section aria-labelledby="dashboard-week">
@@ -70,7 +77,7 @@ export default async function AdminDashboard() {
           <h2 id="dashboard-week">Veckans flyttar</h2>
         </div>
         {weekJobs.length > 0 ? <JobList jobs={weekJobs} /> : (
-          <p className={styles.empty}>Inga flyttar är bokade på veckans övriga dagar.</p>
+          <Card><p className="m-0">Inga flyttar är bokade på veckans övriga dagar.</p></Card>
         )}
       </section>
       </div>
