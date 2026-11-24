@@ -1,0 +1,187 @@
+.header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 72rem;
+  min-height: 4.25rem;
+  margin: auto;
+  padding: 0.65rem 1.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  background: var(--accent);
+  color: white;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.nav a,
+.toggle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.45rem;
+  color: var(--ink);
+  font-size: 0.925rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.toggle {
+  display: none;
+  gap: 0.55rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.menuIcon {
+  display: grid;
+  gap: 0.2rem;
+  width: 1rem;
+}
+
+.menuIcon i {
+  height: 2px;
+  background: currentColor;
+}
+
+@media (max-width: 46rem) {
+  .inner { flex-wrap: wrap; }
+  .toggle { display: inline-flex; }
+  .nav { display: none; }
+  .nav[data-open="true"] {
+    display: grid;
+    flex-basis: 100%;
+    gap: 0.15rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media print {
+  .header { display: none; }
+}
+
+.nav button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.content {
+  min-width: 0;
+}
+
+.adminLayout .header {
+  --ink: #f2f8f5;
+  --line: #36554b;
+  --surface: #173a31;
+  --accent: #fff;
+  --accent-soft: #2d574b;
+}
+
+.adminLayout .mark {
+  background: #b9dfcc;
+  color: #173a31;
+}
+
+.adminLayout .header :focus-visible {
+  outline-color: #b9dfcc;
+}
+
+.adminLabel {
+  display: block;
+  color: #c1dacf;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+@media screen and (min-width: 60rem) {
+  .adminLayout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .adminLayout .header {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: auto;
+    border-bottom: 0;
+  }
+
+  .adminLayout .inner {
+    min-height: 100%;
+    padding: 1.5rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 2rem;
+  }
+
+  .adminLayout .brand { padding: 0 0.65rem; }
+
+  .adminLayout .nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .adminLayout .nav button { margin-top: auto; }
+}
+
+@media screen and (max-width: 59.999rem) {
+  .adminLayout .inner { flex-wrap: wrap; }
+  .adminLayout .toggle { display: inline-flex; }
+  .adminLayout .nav { display: none; }
+  .adminLayout .nav[data-open="true"] {
+    display: grid;
+    flex-basis: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+}

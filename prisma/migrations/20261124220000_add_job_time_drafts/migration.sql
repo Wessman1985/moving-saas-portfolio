@@ -1,0 +1,1 @@
+ALTER TABLE "JobTimeReport" ADD COLUMN "isDraft" BOOLEAN NOT NULL DEFAULT false;

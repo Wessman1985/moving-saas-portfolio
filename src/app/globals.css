@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light;
+  --canvas: #f3f6f4;
+  --surface: #fff;
+  --line: #d4dfda;
+  --ink: #172923;
+  --accent: #14554a;
+  --accent-soft: #e4f0ea;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main h1 {
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+main h2 {
+  letter-spacing: -0.025em;
+}
+
+a { color: var(--accent); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media print {
+  body {
+    min-height: 0;
+    background: white;
+  }
+}

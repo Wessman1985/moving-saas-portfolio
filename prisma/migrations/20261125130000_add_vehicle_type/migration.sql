@@ -1,0 +1,2 @@
+CREATE TYPE "VehicleType" AS ENUM ('PASSENGER_CAR', 'VOLUME_VAN', 'LIGHT_TRUCK', 'HEAVY_TRUCK');
+ALTER TABLE "Vehicle" ADD COLUMN "type" "VehicleType";

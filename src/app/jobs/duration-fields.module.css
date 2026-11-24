@@ -1,0 +1,29 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.fields label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid #768d89;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.fields input[aria-invalid="true"] {
+  border-color: #ac251a;
+}
+
+.duration p {
+  color: #ac251a;
+}

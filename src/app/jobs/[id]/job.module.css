@@ -1,0 +1,147 @@
+.page {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: #182624;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 0.7rem 1rem;
+  padding: 1rem;
+  border: 1px solid #b5c7c4;
+  border-radius: 0.5rem;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.actions button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #14554a;
+  border-radius: 0.35rem;
+  background: white;
+  color: #14554a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions button[value="accept"] {
+  background: #14554a;
+  color: white;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.workForm {
+  display: grid;
+  gap: 1rem;
+}
+
+.workForm fieldset {
+  background: var(--surface);
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #b5c7c4;
+  border-radius: 0.5rem;
+}
+
+.workForm legend {
+  font-weight: 600;
+}
+
+.workForm p {
+  margin: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: #14554a;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field input {
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid #768d89;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.actions button[value="approve"] {
+  background: #14554a;
+  color: white;
+}
+
+.field[hidden] {
+  display: none;
+}
+
+.field select {
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid #768d89;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.planningMessage {
+  white-space: pre-line;
+}
+
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.topRow > a {
+  justify-self: start;
+  text-align: left;
+}
+
+.bookingNumber {
+  justify-self: end;
+  text-align: right;
+  color: #414f4d;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

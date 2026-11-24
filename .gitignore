@@ -1,0 +1,8 @@
+node_modules/
+/moving-saas-mvp/
+.next/
+src/generated/prisma/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo

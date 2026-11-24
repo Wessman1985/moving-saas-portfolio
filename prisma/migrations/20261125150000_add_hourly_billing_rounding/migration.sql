@@ -1,0 +1,1 @@
+ALTER TABLE "Job" ADD COLUMN "billByStartedHalfHour" BOOLEAN NOT NULL DEFAULT false;

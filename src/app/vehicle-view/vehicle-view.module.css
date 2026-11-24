@@ -1,0 +1,47 @@
+.page {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  font-size: 1.15rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.card {
+  min-width: 0;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.card h2, .card h3 { margin: 0 0 0.65rem; }
+.stop { display: grid; gap: 0.35rem; margin: 0.85rem 0; }
+.stopActions { display: grid; justify-items: start; gap: 0.85rem; }
+.address { font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.6rem;
+  color: white;
+  background: var(--accent);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.secondary { background: var(--accent-soft); color: var(--ink); }
+.arrivalButton { font-family: inherit; font-size: inherit; cursor: pointer; }
+.arrivalButton:disabled { opacity: 0.65; cursor: wait; }
+.arrivalSaved { color: var(--accent); font-weight: 700; margin: 0.35rem 0; }
+.page summary { cursor: pointer; padding: 0.75rem 0; font-weight: 650; }

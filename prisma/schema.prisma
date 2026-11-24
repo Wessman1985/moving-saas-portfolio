@@ -1,0 +1,391 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobStatus {
+  QUOTE
+  WORK_ORDER
+  COMPLETED
+  APPROVED
+  INVOICE_READY
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+}
+
+enum CustomerType {
+  PRIVATE
+  COMPANY
+}
+
+enum ElevatorType {
+  NONE
+  SMALL
+  MEDIUM
+  LARGE
+  FREIGHT
+}
+
+enum PricingType {
+  FIXED
+  HOURLY
+}
+
+enum UserRole {
+  admin
+  staff
+  superadmin
+  vehicle
+}
+
+model User {
+  vehicleAccessId String?       @unique @db.Uuid
+  vehicleAccess   Vehicle?      @relation("VehicleAccess", fields: [vehicleAccessId], references: [id], onDelete: Restrict)
+  dailyTimeReports DailyTimeReport[]
+  archivedAt    DateTime?       @db.Timestamptz(3)
+  staffProfile  StaffProfile?
+  temporaryRole UserRole?
+  temporaryRoleUntil DateTime? @db.Timestamptz(3)
+  timeReports   JobTimeReport[]
+  role          UserRole        @default(staff)
+  id            String          @id
+  name          String
+  email         String          @unique
+  emailVerified Boolean         @default(false)
+  image         String?
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  accounts      Account[]
+  createdJobs   Job[]
+  assignedJobs  Job[]           @relation("JobStaff")
+
+  @@map("user")
+}
+
+model DailyTimeReport {
+  approvedRoundedMinutes Int?
+  revisionReason       String?
+  correctionReason     String?
+  correctedMinutes     Int?
+  correctionAcceptedAt DateTime? @db.Timestamptz(3)
+  activities    DailyTimeActivity[]
+  isDraft       Boolean   @default(false)
+  userId        String
+  day           DateTime  @db.Date
+  workedMinutes Int
+  notes         String    @default("")
+  approvedAt    DateTime? @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([userId, day])
+}
+
+model DailyTimeActivity {
+  id            Int             @id @default(autoincrement())
+  userId        String
+  day           DateTime        @db.Date
+  category      String
+  workedMinutes Int
+  notes         String          @default("")
+  report        DailyTimeReport @relation(fields: [userId, day], references: [userId, day], onDelete: Cascade)
+
+  @@index([userId, day])
+}
+
+model StaffProfile {
+  userId       String @id
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address      String?
+  postalCode   String?
+  city         String?
+  phone        String?
+  bank         String?
+  bankDetails  String?
+}
+
+model UserRoleChange {
+  id        Int      @id @default(autoincrement())
+  actorId   String
+  userId    String
+  kind      String
+  role      UserRole
+  expiresAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @db.Timestamptz(3)
+  token     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Customer {
+  id                 String       @id @default(uuid()) @db.Uuid
+  type               CustomerType @default(PRIVATE)
+  name               String
+  organizationNumber String?
+  email              String?
+  phone              String?
+  billingAddress     String?
+  billingPostalCode  String?
+  billingCity        String?
+  archivedAt         DateTime?    @db.Timestamptz(3)
+  bookingWarning     String?
+  createdAt          DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime     @updatedAt @db.Timestamptz(3)
+  jobs               Job[]
+
+  @@index([name])
+  @@index([archivedAt, name])
+}
+
+enum PaymentMethod {
+  INVOICE_10_DAYS
+  SWISH_ON_SITE
+  CARD_ON_SITE
+}
+
+model QuoteRequest {
+  organizationNumber String?
+  hasBasement Boolean @default(false)
+  hasAttic Boolean @default(false)
+  unloadingStairCount Int?
+  unloadingElevatorType ElevatorType?
+  unloadingHasBasement Boolean @default(false)
+  unloadingHasAttic Boolean @default(false)
+  id          String       @id @default(uuid()) @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  customerType CustomerType
+  name        String
+  email       String
+  phone       String
+  fromStreet  String
+  fromPostalCode String
+  fromCity    String
+  toStreet    String
+  toPostalCode String
+  toCity      String
+  desiredDate DateTime?    @db.Date
+  stairCount  Int?
+  elevatorType ElevatorType?
+  hasHeavyLifting Boolean  @default(false)
+  notes       String
+  job         Job?
+
+  @@index([email, createdAt])
+}
+
+model Job {
+  offerLinkHash          String?            @unique
+  offerLinkExpiresAt     DateTime?          @db.Timestamptz(3)
+  offerLinkVersion       DateTime?          @db.Timestamptz(3)
+  offerSnapshot          Json?
+  quoteAcceptedOnline    Boolean            @default(false)
+  billByStartedHalfHour   Boolean            @default(false)
+  quoteRequestId          String?            @unique @db.Uuid
+  quoteRequest            QuoteRequest?      @relation(fields: [quoteRequestId], references: [id], onDelete: Restrict)
+  paymentMethod           PaymentMethod?
+  arrivals                VehicleArrival[]
+  timeReports             JobTimeReport[]
+  completedAt             DateTime?          @db.Timestamptz(3)
+  assignedStaff           User[]             @relation("JobStaff")
+  bookingNumber           Int                @unique @default(autoincrement())
+  id                      String             @id @default(uuid()) @db.Uuid
+  customerId              String             @db.Uuid
+  customerReference       String?
+  customer                Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  vehicleId               String?            @db.Uuid
+  vehicle                 Vehicle?           @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  createdById             String?
+  createdBy               User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  title                   String
+  notes                   String?
+  status                  JobStatus          @default(QUOTE)
+  quoteStatus             QuoteStatus        @default(DRAFT)
+  quoteSentAt             DateTime?          @db.Timestamptz(3)
+  quoteAcceptedAt         DateTime?          @db.Timestamptz(3)
+  /// Planerad lastningsdag. Befintliga flyttdatum ligger kvar i detta fält.
+  scheduledAt             DateTime?          @db.Timestamptz(3)
+  unloadingAt             DateTime?          @db.Timestamptz(3)
+  loadingClock            String?            @db.VarChar(5)
+  unloadingClock          String?            @db.VarChar(5)
+  hasTrailer              Boolean            @default(false)
+  loadingTravelFrom       String?
+  loadingTravelMinutes    Int?
+  unloadingTravelFrom     String?
+  unloadingTravelMinutes  Int?
+  fromAddress             String
+  toAddress               String
+  areaSquareMeters        Decimal?           @db.Decimal(8, 2)
+  stairCount              Int?
+  elevatorType            ElevatorType?
+  hasBasement             Boolean            @default(false)
+  hasAttic                Boolean            @default(false)
+  hasHeavyLifting         Boolean            @default(false)
+  unloadingStairCount     Int?
+  unloadingElevatorType   ElevatorType?
+  unloadingHasBasement    Boolean            @default(false)
+  unloadingHasAttic       Boolean            @default(false)
+  pricingType             PricingType
+  hourlyRate              Decimal?           @db.Decimal(12, 2)
+  fixedPrice              Decimal?           @db.Decimal(12, 2)
+  estimatedMinutes        Int?
+  plannedLoadingMinutes   Int?
+  plannedUnloadingMinutes Int?
+  actualMinutes           Int?
+  laborVatPercent         Decimal            @db.Decimal(5, 2)
+  approvedByName          String?
+  approvedAt              DateTime?          @db.Timestamptz(3)
+  /// Versionerat fakturaunderlag med frysta kunduppgifter, rader och belopp.
+  invoiceSnapshot         Json?              @db.JsonB
+  invoicePreparedAt       DateTime?          @db.Timestamptz(3)
+  createdAt               DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime           @updatedAt @db.Timestamptz(3)
+  items                   JobItem[]
+  checklistItems          JobChecklistItem[]
+
+  @@index([status, scheduledAt])
+  @@index([scheduledAt])
+  @@index([unloadingAt])
+  @@index([status, invoicePreparedAt])
+  @@index([quoteStatus])
+  @@index([customerId])
+  @@index([vehicleId])
+  @@index([createdById])
+}
+
+model JobItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  jobId       String  @db.Uuid
+  job         Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(10, 3)
+  unitPrice   Decimal @db.Decimal(12, 2)
+  vatPercent  Decimal @db.Decimal(5, 2)
+  position    Int     @default(0)
+
+  @@index([jobId, position])
+}
+
+model JobChecklistItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  jobId       String    @db.Uuid
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  label       String
+  completedAt DateTime? @db.Timestamptz(3)
+  position    Int       @default(0)
+
+  @@index([jobId, position])
+}
+
+enum ArrivalStop {
+  LOADING
+  UNLOADING
+}
+
+model VehicleArrival {
+  confirmationHash      String?   @unique
+  confirmationExpiresAt DateTime? @db.Timestamptz(3)
+  customerConfirmedAt   DateTime? @db.Timestamptz(3)
+  jobId       String      @db.Uuid
+  vehicleId   String      @db.Uuid
+  stop        ArrivalStop
+  recordedAt  DateTime    @default(now()) @db.Timestamptz(3)
+  address     String
+  vehicleName String
+  latitude    Float
+  longitude   Float
+  accuracy    Float
+  distance    Float?
+  job         Job         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  vehicle     Vehicle     @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@id([jobId, vehicleId, stop])
+}
+
+enum VehicleType {
+  PASSENGER_CAR
+  VOLUME_VAN
+  LIGHT_TRUCK
+  HEAVY_TRUCK
+}
+
+model Vehicle {
+  type               VehicleType?
+  arrivals           VehicleArrival[]
+  accessAccount      User?              @relation("VehicleAccess")
+  id                 String   @id @default(uuid()) @db.Uuid
+  registrationNumber String   @unique
+  heightCm           Int?
+  grossWeightKg      Int?
+  name               String
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+  jobs               Job[]
+}
+
+model JobTimeReport {
+  breakMinutes  Int       @default(0)
+  isDraft       Boolean   @default(false)
+  jobId         String    @db.Uuid
+  userId        String
+  workedMinutes Int
+  signedAt      DateTime? @db.Timestamptz(3)
+  job           Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([jobId, userId])
+  @@index([userId])
+}

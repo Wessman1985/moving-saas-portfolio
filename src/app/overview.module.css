@@ -1,0 +1,174 @@
+.page {
+  max-width: 56rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+  color: #182624;
+}
+
+.row {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  padding: 0.85rem 1rem;
+  border: 1px solid #b5c7c4;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+.title {
+  color: #14554a;
+  font-weight: 650;
+  text-underline-offset: 0.15em;
+}
+
+.customer {
+  margin: 0.2rem 0 0;
+  color: #414f4d;
+}
+
+.status {
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #eef1f0;
+  color: #344440;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status[data-status="WORK_ORDER"] {
+  background: #e4eefb;
+  color: #23476e;
+}
+
+.status[data-status="APPROVED"],
+.status[data-status="INVOICE_READY"] {
+  background: #e2f1e8;
+  color: #1d5635;
+}
+
+.details {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+}
+
+.details summary {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.65rem 0;
+  color: #14554a;
+  cursor: pointer;
+}
+
+.details dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid #b5c7c4;
+}
+
+.details dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 0.15rem 0.75rem;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+@media (max-width: 30rem) {
+  .details dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.details dd {
+  margin: 0;
+}
+
+.loadingDate {
+  margin: 0 0 0.2rem;
+  color: #414f4d;
+  font-size: 0.875rem;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pageHeader h1 { margin: 0; }
+
+.searchButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.otherJobs {
+  margin-top: 1.25rem;
+}
+
+.otherJobs summary {
+  padding: 0.45rem 0;
+  min-height: 2rem;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.otherJobs summary h2 {
+  display: inline;
+  color: var(--ink);
+}
+
+.otherJobs[open] summary {
+  margin-bottom: 0.65rem;
+}
+
+.planningSections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.planningSections h3,
+.planningSections p,
+.planningSections ul {
+  margin: 0;
+}
+
+.planningSections ul {
+  padding-inline-start: 1.1rem;
+}
+
+@media (max-width: 30rem) {
+  .planningSections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

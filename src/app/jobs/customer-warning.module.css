@@ -1,0 +1,11 @@
+.warning {
+  display: block;
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d9b36c;
+  border-radius: 0.4rem;
+  background: #fff5df;
+  color: #633d10;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
