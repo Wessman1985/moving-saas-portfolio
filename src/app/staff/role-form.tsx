@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "../../components/ui/button";
 import styles from "../jobs/new/quote.module.css";
 
 type State = { message?: string; error?: string };
@@ -17,7 +18,7 @@ export function RoleForm({ action, role, hasTemporaryRole }: {
   return (
     <details>
       <summary>Ändra roll</summary>
-      <form action={submit} className={styles.form}>
+      <form action={submit} className={`${styles.form} ${styles.editorForm} mt-2`}>
         <fieldset disabled={pending}>
           <legend>Behörighet</legend>
           <label>Typ av ändring
@@ -38,7 +39,9 @@ export function RoleForm({ action, role, hasTemporaryRole }: {
             <input type="datetime-local" name="expiresAt" required />
           </label>}
           {kind === "fixed" && hasTemporaryRole && <p>Den tillfälliga rollen avslutas när du sparar.</p>}
-          <button type="submit">{pending ? "Sparar…" : "Spara rolländring"}</button>
+          <Button type="submit" className="justify-self-start" disabled={pending}>
+            {pending ? "Sparar…" : "Spara rolländring"}
+          </Button>
           {state.error && <p role="alert" className={styles.error}>{state.error}</p>}
           {state.message && <p role="status">{state.message}</p>}
         </fieldset>
