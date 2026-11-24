@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button } from "../../../../components/ui/button";
 import { splitDuration } from "../../../../lib/duration";
 import styles from "./monthly.module.css";
 
@@ -20,7 +21,7 @@ export function CorrectionForm({ action, minutes, reason }: { action: Action; mi
             <label>Minuter<input name="minutes" type="number" min={0} max={59} defaultValue={duration.minutes} /></label>
           </div>
           <label>Orsak till ändringen<textarea name="reason" required rows={3} maxLength={2000} defaultValue={reason} /></label>
-          <button name="intent" value="reject">Skicka till medarbetaren</button>
+          <Button type="submit" name="intent" value="reject">Skicka till medarbetaren</Button>
         </fieldset>
         {state.error && <p role="alert">{state.error}</p>}
       </form>
@@ -32,7 +33,7 @@ export function AcceptCorrection({ action }: { action: Action }) {
   const [state, submit, pending] = useActionState(action, {});
   return (
     <form action={submit} className={styles.approval}>
-      <button name="intent" value="accept-correction" disabled={pending}>Bekräfta ändrad tid</button>
+      <Button type="submit" name="intent" value="accept-correction" disabled={pending}>Bekräfta ändrad tid</Button>
       {state.error && <p role="alert">{state.error}</p>}
     </form>
   );
