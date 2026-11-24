@@ -6,12 +6,11 @@ import { customerFields, type CustomerValues } from "./customer-details";
 type AddressField = "billingAddress" | "billingPostalCode" | "billingCity";
 
 export function CustomerFields({
-  values, disabled, fieldClassName, fieldsetClassName, readOnly = false, showReference = true, onBillingAddressChange,
+  values, disabled, fieldClassName, readOnly = false, showReference = true, onBillingAddressChange,
 }: {
   values?: CustomerValues;
   disabled: boolean;
   fieldClassName?: string;
-  fieldsetClassName?: string;
   readOnly?: boolean;
   showReference?: boolean;
   onBillingAddressChange?: (name: AddressField, value: string) => void;
@@ -20,7 +19,7 @@ export function CustomerFields({
   const customerType = type ?? values?.customerType ?? "PRIVATE";
 
   return (
-    <fieldset className={fieldsetClassName} disabled={disabled}>
+    <fieldset disabled={disabled}>
       <legend>Kunduppgifter</legend>
       <label className={fieldClassName}>
         Kundtyp
