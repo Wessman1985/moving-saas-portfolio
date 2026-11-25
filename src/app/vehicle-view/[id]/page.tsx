@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Button } from "../../../components/ui/button";
+import { Card } from "../../../components/ui/card";
+import "../../ui.css";
 import { notFound } from "next/navigation";
 import { requireVehicleAccount } from "../../../lib/access";
 import { getPrisma } from "../../../lib/prisma";
@@ -39,7 +42,9 @@ export default async function VehicleJobPage({ params }: { params: Promise<{ id:
 
   return (
     <main className={styles.page}>
-      <Link className={`${styles.button} ${styles.secondary}`} href="/vehicle-view">← Körningar</Link>
+      <Button asChild variant="outline" className={`${styles.button} ${styles.secondary}`}>
+        <Link href="/vehicle-view">← Körningar</Link>
+      </Button>
       <h1>{job.title}</h1>
       <p>{formatBookingNumber(job.bookingNumber)} · {job.customer.name}</p>
       {job.paymentMethod && <p>Betalningssätt: {paymentLabels[job.paymentMethod]}</p>}
@@ -47,7 +52,7 @@ export default async function VehicleJobPage({ params }: { params: Promise<{ id:
       {job.areaSquareMeters !== null && <p>{job.areaSquareMeters.toString()} m²</p>}
       <div className={styles.cards}>
         {stops.map(stop => (
-          <section key={stop.label} className={styles.card}>
+          <Card key={stop.label} className={`${styles.card} block`}>
             <h2>{stop.label}</h2>
             <p><MoveDateTime date={stop.date} clock={stop.clock} /></p>
             <p className={styles.address}>{stop.address}</p>
@@ -60,7 +65,7 @@ export default async function VehicleJobPage({ params }: { params: Promise<{ id:
             {stop.stairs !== null && <p>Antal trappor {stop.stairs}</p>}
             {stop.elevator && <p>Hiss {elevatorLabels[stop.elevator]}</p>}
             {stop.checks.filter(([field]) => job[field]).map(([field, label]) => <p key={field}>{label}</p>)}
-          </section>
+          </Card>
         ))}
       </div>
     </main>
