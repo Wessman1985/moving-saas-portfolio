@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { Card } from "../../../components/ui/card";
 import { notFound } from "next/navigation";
 import { requireViewer } from "../../../lib/access";
 import { hasStaffAccess } from "../../../lib/user-role";
 import { formatBookingNumber } from "../../../lib/booking-number";
 import { formatDuration } from "../../../lib/duration";
 import { getPrisma } from "../../../lib/prisma";
-import { jobIdPattern, jobStatusLabels } from "../../jobs/status";
+import { jobIdPattern } from "../../jobs/status";
+import { JobStatusBadge } from "../../jobs/job-status-badge";
 import { MoveDateTime } from "../../jobs/move-date-time";
 import { ReportJobTime, TimeForm } from "./time-form";
 import styles from "../../jobs/[id]/job.module.css";
+import "../../ui.css";
 
 export default async function MyJobPage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requireViewer();
@@ -37,20 +40,24 @@ export default async function MyJobPage({ params }: { params: Promise<{ id: stri
         <span className={styles.bookingNumber}>{formatBookingNumber(job.bookingNumber)}</span>
       </div>
       <h1>{job.title}</h1>
-      <dl className={styles.details}>
-        <dt>Status</dt><dd>{jobStatusLabels[job.status]}</dd>
-        <dt>Lastning</dt><dd><MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></dd>
-        <dt>Från</dt><dd>{job.fromAddress}</dd>
-        <dt>Lossning</dt><dd><MoveDateTime date={job.unloadingAt} clock={job.unloadingClock} /></dd>
-        <dt>Till</dt><dd>{job.toAddress}</dd>
-        {job.vehicle && <><dt>Fordon</dt><dd>{job.vehicle.registrationNumber} · {job.vehicle.name}</dd></>}
-      </dl>
+      <Card>
+        <dl className={styles.details}>
+          <dt>Status</dt><dd><JobStatusBadge status={job.status} /></dd>
+          <dt>Lastning</dt><dd><MoveDateTime date={job.scheduledAt} clock={job.loadingClock} /></dd>
+          <dt>Från</dt><dd>{job.fromAddress}</dd>
+          <dt>Lossning</dt><dd><MoveDateTime date={job.unloadingAt} clock={job.unloadingClock} /></dd>
+          <dt>Till</dt><dd>{job.toAddress}</dd>
+          {job.vehicle && <><dt>Fordon</dt><dd>{job.vehicle.registrationNumber} · {job.vehicle.name}</dd></>}
+        </dl>
+      </Card>
       {job.checklistItems.length > 0 && (
         <section>
           <h2>Checklista</h2>
-          <ul>{job.checklistItems.map((item) => (
-            <li key={item.id}>{item.label} · {item.completedAt ? "Klar" : "Ej klar"}</li>
-          ))}</ul>
+          <Card>
+            <ul className="m-0 grid gap-2 ps-5">{job.checklistItems.map((item) => (
+              <li key={item.id}>{item.label} · {item.completedAt ? "Klar" : "Ej klar"}</li>
+            ))}</ul>
+          </Card>
         </section>
       )}
       {hasStaffAccess(viewer) && (
