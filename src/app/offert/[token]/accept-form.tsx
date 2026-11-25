@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { Button } from "../../../components/ui/button";
 import { acceptOffer } from "./actions";
 import styles from "../../jobs/new/quote.module.css";
 
@@ -15,9 +16,9 @@ export function AcceptOfferForm({ token, descriptionIds }: { token: string; desc
   if (state.accepted) return <OfferAccepted />;
   return (
     <form action={action} className={styles.form}>
-      <button type="submit" disabled={pending} aria-describedby={descriptionIds}>
+      <Button type="submit" disabled={pending} aria-describedby={descriptionIds}>
         {pending ? "Kontrollerar bokningen…" : "Acceptera och boka flytten"}
-      </button>
+      </Button>
       {state.error && <p className={styles.error} role="alert">{state.error}</p>}
     </form>
   );
