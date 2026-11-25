@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "../../components/ui/button";
 import type { ArrivalStop } from "../../generated/prisma/enums";
 import { finishStop } from "./finish-stop-action";
 import styles from "./vehicle-view.module.css";
@@ -12,7 +13,7 @@ export function FinishStopButton({ jobId, stop, finished }: { jobId: string; sto
   if (finished) return <p className={styles.arrivalSaved}>✓ {loading ? "Lastning klar" : "Lossning klar"}</p>;
   return (
     <div>
-      <button type="button" className={`${styles.button} ${styles.secondary} ${styles.arrivalButton}`} disabled={pending}
+      <Button type="button" variant="outline" className={`${styles.button} ${styles.secondary}`} disabled={pending}
         onClick={async () => {
           setPending(true);
           setError("");
@@ -26,7 +27,7 @@ export function FinishStopButton({ jobId, stop, finished }: { jobId: string; sto
           }
         }}>
         {pending ? "Sparar…" : loading ? "Avsluta lastning" : "Avsluta lossning"}
-      </button>
+      </Button>
       {error && <p role="alert">{error}</p>}
     </div>
   );

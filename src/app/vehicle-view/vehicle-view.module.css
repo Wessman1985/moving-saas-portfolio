@@ -15,9 +15,6 @@
 .card {
   min-width: 0;
   padding: 1.15rem;
-  border: 1px solid var(--line);
-  border-radius: 0.85rem;
-  background: var(--surface);
   overflow-wrap: anywhere;
 }
 .card h2, .card h3 { margin: 0 0 0.65rem; }
@@ -26,22 +23,16 @@
 .address { font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
 .button {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  max-width: 100%;
   min-height: 3.5rem;
   padding: 0.65rem 0.85rem;
-  border: 1px solid var(--accent);
   border-radius: 0.6rem;
-  color: white;
-  background: var(--accent);
+  font: inherit;
   font-weight: 700;
   text-align: center;
-  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 .secondary { background: var(--accent-soft); color: var(--ink); }
-.arrivalButton { font-family: inherit; font-size: inherit; cursor: pointer; }
-.arrivalButton:disabled { opacity: 0.65; cursor: wait; }
+.secondary:hover { background: var(--surface); }
 .arrivalSaved { color: var(--accent); font-weight: 700; margin: 0.35rem 0; }
 .page summary { cursor: pointer; padding: 0.75rem 0; font-weight: 650; }

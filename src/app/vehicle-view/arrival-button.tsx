@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "../../components/ui/button";
 import type { ArrivalStop } from "../../generated/prisma/enums";
 import { recordArrival } from "./arrival-action";
 import styles from "./vehicle-view.module.css";
@@ -36,10 +37,10 @@ export function ArrivalButton({ jobId, stop, recorded }: { jobId: string; stop: 
   if (recorded || saved) return <p className={styles.arrivalSaved} role="status">✓ Ankomst registrerad</p>;
   return (
     <div>
-      <button type="button" className={`${styles.button} ${styles.secondary} ${styles.arrivalButton}`}
+      <Button type="button" variant="outline" className={`${styles.button} ${styles.secondary}`}
         disabled={pending} onClick={report}>
         {pending ? "Hämtar position…" : stop === "LOADING" ? "På plats för lastning" : "På plats för lossning"}
-      </button>
+      </Button>
       {error && <p role="alert">{error}</p>}
     </div>
   );
