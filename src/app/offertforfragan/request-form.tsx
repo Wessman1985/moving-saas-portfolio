@@ -1,17 +1,19 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Button } from "../../components/ui/button";
 import { moveAddressFields, moveAddressGroups } from "../jobs/new/move-addresses";
 import { elevatorLabels } from "../jobs/move-conditions";
 import styles from "../jobs/new/quote.module.css";
 import { submitQuoteRequest } from "./actions";
+import "../ui.css";
 
 export function RequestForm() {
   const [state, action, pending] = useActionState(submitQuoteRequest, {});
   const [customerType, setCustomerType] = useState("PRIVATE");
   const [organizationError, setOrganizationError] = useState(false);
   return (
-    <form action={action} className={styles.form}>
+    <form action={action} className={`${styles.form} ${styles.editorForm}`}>
       <div hidden><label>Webbplats<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <fieldset disabled={pending}>
         <legend>Kontaktuppgifter</legend>
@@ -23,7 +25,7 @@ export function RequestForm() {
         </select></label>
         <label>Namn eller företagsnamn<input name="name" required maxLength={200} /></label>
         {customerType === "COMPANY" && (
-          <div>
+          <div className="grid gap-1.5">
             <label htmlFor="request-organization-number">Organisationsnummer</label>
             <input id="request-organization-number" name="organizationNumber" required maxLength={40}
               aria-invalid={organizationError || undefined}
@@ -59,7 +61,7 @@ export function RequestForm() {
         <label>Övrig information<textarea name="notes" rows={4} maxLength={2000} /></label>
       </fieldset>
       {state.error && <p role="alert" className={styles.error}>{state.error}</p>}
-      <button type="submit" disabled={pending}>{pending ? "Skickar…" : "Skicka offertförfrågan"}</button>
+      <Button type="submit" disabled={pending}>{pending ? "Skickar…" : "Skicka offertförfrågan"}</Button>
     </form>
   );
 }
