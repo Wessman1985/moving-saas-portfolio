@@ -1,8 +1,41 @@
+# Dependencies
 node_modules/
 /moving-saas-mvp/
+
+# Next.js
 .next/
+out/
+next-env.d.ts
+
+# Prisma
 src/generated/prisma/
+
+# Environment variables
 .env*
 !.env.example
-next-env.d.ts
+
+# TypeScript
 *.tsbuildinfo
+
+# Deployment
+.vercel/
+
+# Testing
+coverage/
+
+# Logs
+*.log
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Certificates and private keys
+*.pem
+*.key

@@ -12,12 +12,12 @@ Moving SaaS är ett webbaserat verksamhetssystem för en mindre flyttfirma. Det 
 
 ## Roller
 
-| Roll | Åtkomst |
-| --- | --- |
-| Personal | Egna tilldelade arbetsorder och egen tidrapport, inklusive rast och övrig arbetstid. |
-| Admin | Offertförfrågningar, offerter, kunder, arbetsorder, fordon och planering. |
+| Roll       | Åtkomst                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Personal   | Egna tilldelade arbetsorder och egen tidrapport, inklusive rast och övrig arbetstid.                                |
+| Admin      | Offertförfrågningar, offerter, kunder, arbetsorder, fordon och planering.                                           |
 | Superadmin | Adminfunktionerna samt rollhantering, fordonskonton, bankuppgifter och granskning av tidrapporter och löneunderlag. |
-| Fordon | Arbetsorder tilldelade det fordon som är kopplat till kontot. |
+| Fordon     | Arbetsorder tilldelade det fordon som är kopplat till kontot.                                                       |
 
 ## Tekniska beslut
 
@@ -29,7 +29,7 @@ Moving SaaS är ett webbaserat verksamhetssystem för en mindre flyttfirma. Det 
 
 ## Kör lokalt
 
-Du behöver Node.js 22.12 eller senare i Node 22-serien, alternativt Node.js 24, och en tom PostgreSQL-databas. Kör i projektmappen:
+Node.js 24 LTS rekommenderas för utveckling och används även i CI. Node.js 22.12 eller senare inom Node 22-serien stöds också. Du behöver dessutom en tom PostgreSQL-databas. Kör i projektmappen:
 
 ```powershell
 npm ci
@@ -55,7 +55,47 @@ Kör `npm run typecheck` för typkontroll och `npm run build` för produktionsby
 
 ## Automatiska kontroller
 
-GitHub Actions kör validering av Prisma-schemat, migreringar mot en tillfällig PostgreSQL-databas och ett produktionsbygge på pull requests till `main` och vid push till `main`. Efter bygget kontrolleras att kundformuläret är tillgängligt och att adminvyn kräver inloggning. Testdatabasen och inloggningshemligheten skapas för varje körning.
+Projektet använder GitHub Actions för kontinuerlig integration (CI), kodkvalitet och säkerhetskontroller.
+
+### Continuous Integration (CI)
+
+Vid pull requests till `main` och push till `main` körs följande kontroller:
+
+1. Installation av beroenden med `npm ci`.
+2. Validering av Prisma-schemat.
+3. Databasmigreringar mot en tillfällig PostgreSQL-databas.
+4. ESLint med nolltolerans mot varningar och fel.
+5. Separat TypeScript-kontroll.
+6. Produktionsbygge av Next.js.
+7. Automatiserade smoke tests av publika och skyddade sidor.
+
+Testdatabasen och autentiseringshemligheten skapas för varje körning.
+
+### Säkerhet och beroendehantering
+
+- **Gitleaks:** Separat workflow för automatisk skanning av Git-historiken efter lösenord, API-nycklar och andra hemligheter.
+- **Dependabot Alerts:** Övervakning av kända säkerhetssårbarheter i projektets beroenden.
+- **Dependabot Security Updates:** Automatiska pull requests för säkerhetsuppdateringar.
+- **Dependabot Malware Alerts:** Varningar om identifierade skadliga beroenden.
+- **Dependabot Version Updates:** Veckovisa, grupperade beroendeuppdateringar för npm och GitHub Actions. Större npm-versionsuppgraderingar hanteras manuellt.
+- **Begränsade CI-behörigheter:** GitHub Actions använder skrivskyddad åtkomst till repositoryt.
+
+### Lokala kvalitetskontroller
+
+Följande kommandon kan köras lokalt före commit eller push:
+
+```powershell
+npm ci
+npm run db:validate
+npm run lint
+npm run typecheck
+npm run build
+gitleaks git --redact=100 --log-opts="--all -m" .
+```
+
+Utvecklingsmiljön använder Node.js 24 LTS.
+
+De uppdaterade CI- och säkerhetskonfigurationerna inväntar verifiering i GitHub Actions.
 
 ## Tillgänglighet i offertflödet
 

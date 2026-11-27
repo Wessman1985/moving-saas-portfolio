@@ -14,7 +14,8 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.0.0",
@@ -36,6 +37,8 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "prisma": "^7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0"
@@ -44,5 +47,9 @@
     "@prisma/config": {
       "effect": "3.22.1"
     }
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
   }
 }
