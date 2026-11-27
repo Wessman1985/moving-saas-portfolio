@@ -1,5 +1,8 @@
 # Moving SaaS
 
+[![CI](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/ci.yml)
+[![Secret scanning](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/gitleaks.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/gitleaks.yml)
+
 Moving SaaS är ett webbaserat verksamhetssystem för en mindre flyttfirma. Det samlar kundens offertförfrågan, fordonsplanering, arbetsorder, tidrapportering och fakturaunderlag i samma flöde.
 
 ## Från förfrågan till fakturaunderlag
@@ -95,7 +98,9 @@ gitleaks git --redact=100 --log-opts="--all -m" .
 
 Utvecklingsmiljön använder Node.js 24 LTS.
 
-De uppdaterade CI- och säkerhetskonfigurationerna inväntar verifiering i GitHub Actions.
+CI- och säkerhetskontrollerna är verifierade i GitHub Actions.
+Dependabot-uppdateringar granskas och testas före merge,
+med automatiska kontroller både på pull requests och efter merge till main.
 
 ## Tillgänglighet i offertflödet
 
