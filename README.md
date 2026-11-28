@@ -119,6 +119,20 @@ Testdatabasen och autentiseringshemligheten skapas för varje körning.
 - **Dependabot Version Updates:** Veckovisa, grupperade beroendeuppdateringar för npm och GitHub Actions. Större npm-versionsuppgraderingar hanteras manuellt.
 - **Begränsade CI-behörigheter:** GitHub Actions använder skrivskyddad åtkomst till repositoryt.
 
+### GitHubs inbyggda säkerhetsfunktioner
+
+Portfolioversionen använder även GitHubs inbyggda säkerhetsfunktioner:
+
+- CodeQL för automatisk säkerhetsanalys av JavaScript, TypeScript och GitHub Actions.
+- Secret Protection för kontinuerlig upptäckt av exponerade hemligheter.
+- Push protection för att blockera pushar som innehåller identifierbara hemligheter av typer som GitHub stöder.
+
+Vid den första verifieringen efter publicering visade både CodeQL
+och GitHub Secret scanning noll öppna varningar.
+
+Automatiserade kontroller kompletterar manuell granskning,
+men ersätter inte en fullständig säkerhetsrevision.
+
 ### Lokala kvalitetskontroller
 
 Följande kommandon kan köras lokalt före commit eller push:
