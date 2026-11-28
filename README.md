@@ -1,9 +1,45 @@
 # Moving SaaS
 
-[![CI](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/ci.yml)
-[![Secret scanning](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/gitleaks.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-mvp/actions/workflows/gitleaks.yml)
+[![CI](https://github.com/Wessman1985/moving-saas-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-portfolio/actions/workflows/ci.yml)
+[![Secret scanning](https://github.com/Wessman1985/moving-saas-portfolio/actions/workflows/gitleaks.yml/badge.svg?branch=main)](https://github.com/Wessman1985/moving-saas-portfolio/actions/workflows/gitleaks.yml)
 
 Moving SaaS är ett webbaserat verksamhetssystem för en mindre flyttfirma. Det samlar kundens offertförfrågan, fordonsplanering, arbetsorder, tidrapportering och fakturaunderlag i samma flöde.
+
+## Om projektet
+
+Projektet är ett självständigt portfolio- och utvecklingsprojekt
+som kombinerar min tidigare yrkeserfarenhet inom transport och
+flyttbranschen med min pågående utbildning inom webbutveckling.
+
+Målet är att digitalisera arbetsflöden som traditionellt hanteras
+manuellt, minska administrativt dubbelarbete och förkorta tiden
+mellan utfört uppdrag och färdigt fakturaunderlag.
+
+Projektet utvecklas med fokus på:
+
+- Fullstackutveckling med moderna webbtekniker.
+- Användarvänliga och mobilanpassade gränssnitt.
+- Datamodellering och serverbaserad validering.
+- Autentisering och rollbaserad behörighetskontroll.
+- Automatiserade kvalitets- och säkerhetskontroller.
+- Strukturerad versionshantering och CI.
+
+Detta repository är en separat portfolioversion av ett
+pågående utvecklingsprojekt.
+
+## Projektstatus
+
+Projektet är en fungerande MVP under fortsatt utveckling.
+Det är avsett att demonstrera ett sammanhängande
+verksamhetsflöde, teknisk arkitektur och praktisk
+fullstackutveckling.
+
+Planerade vidareutvecklingsområden:
+
+- Integration med externa ekonomisystem, exempelvis Fortnox.
+- Utökade automatiserade enhets- och integrationstester.
+- Fördjupad säkerhets- och tillgänglighetsgranskning.
+- Vidareutveckling av användarupplevelsen.
 
 ## Från förfrågan till fakturaunderlag
 
