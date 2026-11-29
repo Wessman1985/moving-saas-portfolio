@@ -133,6 +133,18 @@ och GitHub Secret scanning noll öppna varningar.
 Automatiserade kontroller kompletterar manuell granskning,
 men ersätter inte en fullständig säkerhetsrevision.
 
+### Manuell testning
+
+- 35 genomförda manuella testkörningar, samtliga godkända (2026-11-29).
+- Funktionell testning av autentisering, sessionshantering och rollbaserad behörighetskontroll.
+- Kontroll av direktåtkomst till skyddade resurser.
+- Validering av ogiltiga offert- och ankomstlänkar.
+- Kontroll av åtkomstbegränsningar för personal.
+
+Resultaten gäller de testade scenarierna och utgör inte en fullständig säkerhetsgranskning.
+
+[Fullständig sammanfattning av testomgången](docs/manual-test-report.md)
+
 ### Lokala kvalitetskontroller
 
 Följande kommandon kan köras lokalt före commit eller push:
